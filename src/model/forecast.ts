@@ -4,6 +4,7 @@ import { bandForScore } from "./bands";
 import type { Band, BandId } from "./bands";
 import { utcDate, utcTime } from "./dates";
 import type { HistoryModel } from "./history";
+import type { ReconciledIncident } from "./incidents";
 
 export interface LinkedText {
   readonly before: string;
@@ -88,7 +89,8 @@ export function unavailableForecast(now: number): UnavailableForecast {
 
 export function buildForecast(
   history: HistoryModel,
-  open: OpenIncidentsFeed,
+  incidentsNewestFirst: readonly ReconciledIncident[],
+  openFeedStatus: OpenIncidentsFeed["kind"],
 ): Forecast {
   const { weekday, percent: weekdayScore } = history.todayWeekday;
   const band = bandForScore(weekdayScore);
@@ -98,11 +100,10 @@ export function buildForecast(
     band,
     postmortemLabel: `Incident #${history.count + 1}`,
   };
-  const incidents =
-    open.kind === "available"
-      ? open.incidents.toSorted((a, b) => b.startedAt - a.startedAt)
-      : [];
-  const severe = incidents.find(
+  const open = incidentsNewestFirst.filter(
+    ({ listedAsUnresolved }) => listedAsUnresolved,
+  );
+  const severe = open.find(
     ({ impact }) => impact === "major" || impact === "critical",
   );
   if (severe !== undefined) {
@@ -138,7 +139,7 @@ export function buildForecast(
     line,
     shareText,
   };
-  const latest = incidents[0];
+  const latest = open[0];
   if (latest !== undefined) {
     return {
       ...scoreForecast,
@@ -161,7 +162,7 @@ export function buildForecast(
     oneLiner: band.oneLiner,
     announcement: announcement(band.name),
     liveNotice:
-      open.kind === "unavailable"
+      openFeedStatus === "unavailable"
         ? {
             before: "Otto can’t see open incidents right now. Check ",
             link: statusLink,

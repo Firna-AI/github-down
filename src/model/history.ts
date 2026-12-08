@@ -1,4 +1,4 @@
-import type { HistoryFeed, Impact, Incident, OpenIncidentsFeed } from "../data";
+import type { Impact, Incident } from "../data";
 import { DAY_MS, utcDayStart, utcWindowStart } from "../data/timestamps";
 import { ANNUAL_NOTE, annualCounts } from "./annual";
 import type { AnnualCount } from "./annual";
@@ -9,8 +9,8 @@ import type {
   ScoredWeekday,
   WeekdayShare,
 } from "./calendar";
-import { MINUTE_MS } from "./dates";
 import { IMPACTS, IMPACT_LABELS } from "./impacts";
+import type { AvailableHistory, ReconciledIncident } from "./incidents";
 import { latestIncidents } from "./latest";
 import type { LatestIncidents } from "./latest";
 import { medianMinutes, openHours } from "./statistics";
@@ -56,43 +56,6 @@ export interface HistoryModel {
   readonly since: string | null;
 }
 
-type AvailableHistory = Exclude<HistoryFeed, { kind: "unavailable" }>;
-
-function uniqueIncidents(
-  history: AvailableHistory,
-  open: OpenIncidentsFeed,
-): readonly Incident[] {
-  const rows =
-    history.kind === "full"
-      ? history.pages.flatMap((page) => page.incidents)
-      : history.incidents;
-  const byCode = new Map<string, Incident>();
-  for (const row of rows) {
-    const earlier = byCode.get(row.code);
-    if (
-      earlier === undefined ||
-      (earlier.resolvedAt === null && row.resolvedAt !== null)
-    ) {
-      byCode.set(row.code, row);
-    }
-  }
-
-  if (open.kind === "available") {
-    for (const current of open.incidents) {
-      const row = byCode.get(current.code);
-      // The unresolved feed can add seconds to the same reported start.
-      const startedAt =
-        row !== undefined &&
-        Math.floor(row.startedAt / MINUTE_MS) !==
-          Math.floor(current.startedAt / MINUTE_MS)
-          ? row.startedAt
-          : current.startedAt;
-      byCode.set(current.code, { ...current, startedAt, resolvedAt: null });
-    }
-  }
-  return [...byCode.values()];
-}
-
 function impactSplit(incidents: readonly Incident[]): readonly ImpactCount[] {
   const counts: Record<Impact, number> = {
     critical: 0,
@@ -113,14 +76,14 @@ function impactSplit(incidents: readonly Incident[]): readonly ImpactCount[] {
 
 export function buildHistory(
   source: AvailableHistory,
-  open: OpenIncidentsFeed,
+  incidentsNewestFirst: readonly ReconciledIncident[],
   now: number,
 ): HistoryModel {
   const { coverage } = source;
   const normalStart = utcWindowStart(now);
   const start = Math.max(normalStart, coverage.start);
   const end = Math.min(utcDayStart(now), utcDayStart(coverage.end));
-  const coveredIncidents = uniqueIncidents(source, open).filter((incident) => {
+  const coveredIncidents = incidentsNewestFirst.filter((incident) => {
     const day = utcDayStart(incident.startedAt);
     return day >= coverage.start && day <= end;
   });

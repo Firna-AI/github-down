@@ -80,12 +80,9 @@ function latestRow(incident: Incident): LatestIncident {
 }
 
 export function latestIncidents(
-  incidents: readonly Incident[],
+  incidentsNewestFirst: readonly Incident[],
 ): LatestIncidents {
-  const rows = incidents
-    .toSorted((a, b) => b.startedAt - a.startedAt)
-    .slice(0, 40)
-    .map(latestRow);
+  const rows = incidentsNewestFirst.slice(0, 40).map(latestRow);
   const visibleCount = Math.min(10, rows.length);
   const extra = rows.length - visibleCount;
   return {
