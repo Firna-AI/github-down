@@ -65,6 +65,10 @@ Tests sit beside the code as `*.test.ts`.
 
 ## Deploy
 
-`npm run build` writes static files to `dist/`. Serve them from a host
-outside GitHub, such as Cloudflare Pages, so that the site stays up when
-GitHub breaks. The site is not deployed yet.
+The site runs on Cloudflare Workers static assets at
+<https://outage-otto.firna.workers.dev>. It is hosted outside GitHub, so that
+it stays up when GitHub breaks.
+
+`npm run deploy` builds `dist/` and uploads it with Wrangler, which reads
+`wrangler.jsonc`. Wrangler needs a Cloudflare API token in
+`CLOUDFLARE_API_TOKEN` and the account ID in `CLOUDFLARE_ACCOUNT_ID`.

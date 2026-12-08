@@ -1,7 +1,5 @@
 # Outage Otto product spec
 
-Status: ahead of the code. The follow-up item [deploy-outside-github](../plans/follow-ups/deploy-outside-github.md) builds the hosting.
-
 Outage Otto is a joke website. It counts GitHub incidents in the last 365
 days, shows their history, and gives a score for "Will GitHub break today?".
 Otto, an original octopus, spins on load and lands on a face for the score.
@@ -269,8 +267,8 @@ The tiles count over the window.
 
 ## Hosting
 
-- The site is static files. A host outside GitHub serves them, such as
-  Cloudflare Pages. Reason: the site must stay up when GitHub breaks, and
-  GitHub Pages and GitHub Actions break with GitHub.
+- The site is static files. Cloudflare Workers static assets serve them at
+  <https://outage-otto.firna.workers.dev>. Reason: the site must stay up when
+  GitHub breaks, and GitHub Pages and GitHub Actions break with GitHub.
 - At run time, the page loads nothing from GitHub. It reads only
   githubstatus.com.

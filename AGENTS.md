@@ -59,6 +59,9 @@ skill at that moment instead of guessing the rule.
   format check, the tests, and the build, in that order. It stops at the
   first failed step.
 - Format: `npm run format`
+- Deploy: `npm run deploy`, with `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID` set. In Conductive, the token is the org secret
+  `cloudflare_read_write`.
 
 ## CI
 
@@ -97,6 +100,6 @@ The repository has no CI yet. Run the complete gate locally.
 
 ## Status
 
-- This project is not in production and not deployed. Breaking changes are
-  acceptable when they improve correctness, architecture, or product
+- The site is live at <https://outage-otto.firna.workers.dev>, but it has
+  no stored data and no API. Breaking changes are acceptable when they improve correctness, architecture, or product
   quality.

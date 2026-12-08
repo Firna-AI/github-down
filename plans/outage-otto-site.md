@@ -80,6 +80,28 @@ My calls, 2026-12-08:
 - Hosting: a static host outside GitHub, such as Cloudflare Pages. Reason:
   the site must stay up when GitHub breaks. The deployment waits for the
   user.
+- 2026-12-08, user: "can we deploy to cloudflare?" Deployed with the org
+  secret `cloudflare_read_write`, which the user pre-approved.
+- 2026-12-08, my call: serve the site with Cloudflare Workers static assets,
+  the Worker `outage-otto` at `outage-otto.firna.workers.dev`, through a
+  four-line `wrangler.jsonc` and `npm run deploy`. Reason: `wrangler pages
+  project create` now makes a Worker, and Cloudflare recommends Workers for
+  new static sites. Left out: the `@cloudflare/vite-plugin` that Wrangler
+  added on its own, because a static site needs no Worker code, and the
+  plugin would change the dev server.
+- **Dependency:** `wrangler` ^4.172.1, npm dev package.
+  - **Need:** Upload `dist/` to Cloudflare. No existing tool deploys to
+    Cloudflare, and the upload API is too large to own.
+  - **Candidates:** `npx wrangler` without a pinned version would make each
+    deploy depend on the latest release. A GitHub Action would break when
+    GitHub does.
+  - **Signals:** Released 2026-12-08. Cloudflare Workers team. npm audit
+    found none.
+  - **Brings:** about 200 packages in the dev tree, including `workerd` and
+    `esbuild` prebuilt binaries. None ship to the site.
+  - **Artifact needs:** None.
+  - **Licence:** MIT OR Apache-2.0. Dev tool only, so no shipped notices.
+  - **Consumers inherit:** None.
 - The mockup is committed as one static HTML file under `docs/mockups/`,
   without Mokly. Reason: the repository has one page and no catalogue
   tooling.
@@ -298,4 +320,4 @@ Depends on: every other milestone
 
 ## Post-merge follow-up (non-blocking)
 
-- [ ] Deploy to a static host outside GitHub and smoke-test the live URL.
+- [x] Deploy to a static host outside GitHub and smoke-test the live URL.
