@@ -1,0 +1,84 @@
+{
+  "start_time": "2026-10-01T00:00:00Z",
+  "months": [
+    {
+      "name": "December",
+      "year": 2026,
+      "incidents": [
+        {"code": "121bhnw0ptrb", "name": "Incident with Webhooks and Actions", "impact": "critical", "timestamp": "Dec <var data-var='date'>2</var>, <var data-var='time'>16:26</var> UTC"},
+        {"code": "4vb3myg6142y", "name": "Disruption with some GitHub services", "impact": "minor", "timestamp": "Dec <var data-var='date'>2</var>, <var data-var='time'>12:37</var> - <var data-var='time'>12:53</var> UTC"},
+        {"code": "r2ffm5ty5sfc", "name": "Increased latency for GitHub notifications", "impact": "major", "timestamp": "Dec <var data-var='date'>1</var>, <var data-var='time'>21:27</var> - <var data-var='time'>23:12</var> UTC"},
+        {"code": "6j7gctcffjyj", "name": "Intermittent Issues with Release Downloads", "impact": "minor", "timestamp": "Dec <var data-var='date'>1</var>, <var data-var='time'>18:47</var> - <var data-var='time'>20:27</var> UTC"},
+        {"code": "q0dkk20h8d4g", "name": "Temporary degradation of Copilot Connectors (Preview)", "impact": "minor", "timestamp": "Dec <var data-var='date'>1</var>, <var data-var='time'>16:18</var> - <var data-var='time'>16:59</var> UTC"}
+      ]
+    },
+    {
+      "name": "November",
+      "year": 2026,
+      "incidents": [
+        {"code": "0fj57jwq889s", "name": "Incident with Actions", "impact": "minor", "timestamp": "Nov <var data-var='date'>29</var>, <var data-var='time'>03:22</var> - <var data-var='time'>03:48</var> UTC"},
+        {"code": "m0wvf9pt3l0l", "name": "LFS degradation for some customers", "impact": "minor", "timestamp": "Nov <var data-var='date'>25</var>, <var data-var='time'>23:06</var> - Nov <var data-var='date'>26</var>, <var data-var='time'>00:43</var> UTC"},
+        {"code": "qn8mfv6q5hlx", "name": "Investigating degraded experiences across GitHub products", "impact": "critical", "timestamp": "Nov <var data-var='date'>25</var>, <var data-var='time'>15:55</var> - <var data-var='time'>16:52</var> UTC"},
+        {"code": "189rrqcfhc75", "name": "MAI Code 2 Degredation", "impact": "minor", "timestamp": "Nov <var data-var='date'>25</var>, <var data-var='time'>11:58</var> - <var data-var='time'>12:03</var> UTC"},
+        {"code": "m0wx9qml7yjh", "name": "Disruption with Code Completions and Next Edit Suggestions", "impact": "critical", "timestamp": "Nov <var data-var='date'>25</var>, <var data-var='time'>00:08</var> - <var data-var='time'>01:15</var> UTC"},
+        {"code": "d56dzxzzlw0b", "name": "Degraded Availability for MAI Code 2 in Copilot", "impact": "minor", "timestamp": "Nov <var data-var='date'>24</var>, <var data-var='time'>13:44</var> - <var data-var='time'>14:14</var> UTC"},
+        {"code": "m310qbkfm3ww", "name": "Disruption with some GitHub services", "impact": "minor", "timestamp": "Nov <var data-var='date'>19</var>, <var data-var='time'>17:06</var> - <var data-var='time'>18:17</var> UTC"},
+        {"code": "gp7nhc88bwv9", "name": "Degraded availability for GPT-6 Luna in Copilot", "impact": "minor", "timestamp": "Nov <var data-var='date'>19</var>, <var data-var='time'>15:56</var> - <var data-var='time'>16:37</var> UTC"},
+        {"code": "891rm8181xdf", "name": "Degraded Availability for MAI Code 2 Flash in Copilot", "impact": "minor", "timestamp": "Nov <var data-var='date'>18</var>, <var data-var='time'>09:00</var> - <var data-var='time'>09:34</var> UTC"},
+        {"code": "2zfqmghmg3s3", "name": "Incident with Pull Requests", "impact": "minor", "timestamp": "Nov <var data-var='date'>16</var>, <var data-var='time'>11:59</var> - <var data-var='time'>16:26</var> UTC"},
+        {"code": "51drrqvsv66g", "name": "Copilot experiencing degraded model availability for some GPT models", "impact": "minor", "timestamp": "Nov <var data-var='date'>13</var>, <var data-var='time'>20:13</var> - <var data-var='time'>21:27</var> UTC"},
+        {"code": "1xzmt89vv61l", "name": "Incident with Pull Requests", "impact": "major", "timestamp": "Nov <var data-var='date'>13</var>, <var data-var='time'>15:47</var> - <var data-var='time'>18:29</var> UTC"},
+        {"code": "nwbjzl7nfrc2", "name": "Disruption with Email Delivery", "impact": "minor", "timestamp": "Nov <var data-var='date'>12</var>, <var data-var='time'>19:36</var> - <var data-var='time'>21:43</var> UTC"},
+        {"code": "gl7yhd7jx00v", "name": "Incident with Webhooks API", "impact": "minor", "timestamp": "Nov <var data-var='date'>12</var>, <var data-var='time'>18:43</var> - <var data-var='time'>19:33</var> UTC"},
+        {"code": "dvy0t3mvh1lg", "name": "Impact across multiple GitHub products including Actions, Pages, and Copilot products.", "impact": "critical", "timestamp": "Nov <var data-var='date'>11</var>, <var data-var='time'>20:48</var> - <var data-var='time'>21:21</var> UTC"},
+        {"code": "1h2wbly1y72t", "name": "Incident with Webhooks", "impact": "minor", "timestamp": "Nov <var data-var='date'>11</var>, <var data-var='time'>20:22</var> - <var data-var='time'>20:26</var> UTC"},
+        {"code": "hnf21m9jkl3c", "name": "Incident with Git Operations and Pull Requests", "impact": "critical", "timestamp": "Nov <var data-var='date'>10</var>, <var data-var='time'>16:10</var> - <var data-var='time'>17:55</var> UTC"},
+        {"code": "6jm5k16vyhfg", "name": "Degraded availability for GPT-5.3 Codex and GPT-5.6 models in Copilot", "impact": "major", "timestamp": "Nov <var data-var='date'>9</var>, <var data-var='time'>23:16</var> - Nov <var data-var='date'>10</var>, <var data-var='time'>00:05</var> UTC"},
+        {"code": "tp8cghg7tlc4", "name": "Incident with Actions and Checks API", "impact": "critical", "timestamp": "Nov <var data-var='date'>9</var>, <var data-var='time'>18:12</var> - <var data-var='time'>18:59</var> UTC"},
+        {"code": "xxb3l2bm76dr", "name": "Incident with Webhooks and Actions", "impact": "major", "timestamp": "Nov <var data-var='date'>9</var>, <var data-var='time'>10:00</var> - <var data-var='time'>11:50</var> UTC"},
+        {"code": "c9px7cw2ghrs", "name": "Increased timeouts due to surge in anonymous users", "impact": "minor", "timestamp": "Nov <var data-var='date'>9</var>, <var data-var='time'>05:59</var> - <var data-var='time'>09:09</var> UTC"},
+        {"code": "pyynvrm1vskw", "name": "Increase in timeouts for some unauthenticated users", "impact": "minor", "timestamp": "Nov <var data-var='date'>8</var>, <var data-var='time'>10:36</var> - <var data-var='time'>12:32</var> UTC"},
+        {"code": "pfbmpxxfq1cy", "name": "Degraded performance for multiple GitHub services", "impact": "minor", "timestamp": "Nov <var data-var='date'>5</var>, <var data-var='time'>23:36</var> - Nov <var data-var='date'>6</var>, <var data-var='time'>00:20</var> UTC"},
+        {"code": "t89g2q1800fr", "name": "Incident with Actions", "impact": "minor", "timestamp": "Nov <var data-var='date'>5</var>, <var data-var='time'>16:50</var> - <var data-var='time'>17:42</var> UTC"},
+        {"code": "h02n9572mx9y", "name": "Incident with Actions", "impact": "major", "timestamp": "Nov <var data-var='date'>4</var>, <var data-var='time'>17:40</var> - <var data-var='time'>18:16</var> UTC"},
+        {"code": "xr3myzj7ms51", "name": "Incident with Actions and Pages", "impact": "major", "timestamp": "Nov <var data-var='date'>4</var>, <var data-var='time'>16:05</var> - <var data-var='time'>17:01</var> UTC"},
+        {"code": "smtdswd1h2w4", "name": "Incident with Pull Requests, Git Operations and Issues", "impact": "major", "timestamp": "Nov <var data-var='date'>4</var>, <var data-var='time'>09:49</var> - <var data-var='time'>11:50</var> UTC"},
+        {"code": "tc28c0wzrnpz", "name": "Increased task-related errors for Copilot Mission Control", "impact": "minor", "timestamp": "Nov <var data-var='date'>4</var>, <var data-var='time'>08:45</var> - <var data-var='time'>10:01</var> UTC"},
+        {"code": "13b6lyl8d7bz", "name": "Incident with Git Operations", "impact": "minor", "timestamp": "Nov <var data-var='date'>3</var>, <var data-var='time'>20:57</var> - <var data-var='time'>22:41</var> UTC"},
+        {"code": "rxlj89wpk7px", "name": "Incident with API, Git, and Copilot requests", "impact": "minor", "timestamp": "Nov <var data-var='date'>3</var>, <var data-var='time'>13:25</var> - <var data-var='time'>13:56</var> UTC"},
+        {"code": "db4x8hh362t8", "name": "Elevated errors on GPT-5.4 Nano", "impact": "minor", "timestamp": "Nov <var data-var='date'>2</var>, <var data-var='time'>17:46</var> - <var data-var='time'>18:24</var> UTC"}
+      ]
+    },
+    {
+      "name": "October",
+      "year": 2026,
+      "incidents": [
+        {"code": "lyyfm7j4pkgl", "name": "Incident with Dependabot", "impact": "minor", "timestamp": "Oct <var data-var='date'>30</var>, <var data-var='time'>20:59</var> - <var data-var='time'>23:29</var> UTC"},
+        {"code": "pwxsjgnvrk6b", "name": "Incident with Actions, Pages, and Webhooks", "impact": "major", "timestamp": "Oct <var data-var='date'>30</var>, <var data-var='time'>17:50</var> - <var data-var='time'>19:23</var> UTC"},
+        {"code": "nxy2l0ssxm10", "name": "Disruption with GitHub services", "impact": "critical", "timestamp": "Oct <var data-var='date'>30</var>, <var data-var='time'>14:31</var> - <var data-var='time'>15:02</var> UTC"},
+        {"code": "rn76zdy367m2", "name": "Disruption with Copilot Cloud services", "impact": "minor", "timestamp": "Oct <var data-var='date'>29</var>, <var data-var='time'>10:19</var> - <var data-var='time'>12:49</var> UTC"},
+        {"code": "l7ycmglmykgg", "name": "Disruption with some Copilot services", "impact": "critical", "timestamp": "Oct <var data-var='date'>28</var>, <var data-var='time'>14:12</var> - <var data-var='time'>15:28</var> UTC"},
+        {"code": "dnslv7xdl4fj", "name": "Elevated 404s for GitHub App s2s tokens in git/API", "impact": "none", "timestamp": "Oct <var data-var='date'>27</var>, <var data-var='time'>08:00</var> - <var data-var='time'>08:00</var> UTC"},
+        {"code": "f1vvv30224wd", "name": "Incident with Actions, Issues, API Requests and Pull Requests", "impact": "minor", "timestamp": "Oct <var data-var='date'>26</var>, <var data-var='time'>18:48</var> - <var data-var='time'>18:57</var> UTC"},
+        {"code": "khv5nj9qy2kk", "name": "Grok 4.6 and Grok 4.7 Service Issues", "impact": "minor", "timestamp": "Oct <var data-var='date'>23</var>, <var data-var='time'>23:41</var> - Oct <var data-var='date'>24</var>, <var data-var='time'>00:23</var> UTC"},
+        {"code": "71y513kjvbzh", "name": "Disruption with Dependabot Alerts", "impact": "minor", "timestamp": "Oct <var data-var='date'>23</var>, <var data-var='time'>14:58</var> - <var data-var='time'>18:51</var> UTC"},
+        {"code": "ntrfd2jqldn6", "name": "Delayed Actions status check results", "impact": "minor", "timestamp": "Oct <var data-var='date'>23</var>, <var data-var='time'>07:29</var> - <var data-var='time'>08:05</var> UTC"},
+        {"code": "wq8305lppdc2", "name": "Project updates delayed", "impact": "minor", "timestamp": "Oct <var data-var='date'>22</var>, <var data-var='time'>15:28</var> - Oct <var data-var='date'>23</var>, <var data-var='time'>02:30</var> UTC"},
+        {"code": "q29p76qtnkyk", "name": "Incident with Actions", "impact": "minor", "timestamp": "Oct <var data-var='date'>22</var>, <var data-var='time'>14:18</var> - <var data-var='time'>15:18</var> UTC"},
+        {"code": "nms1dpzmh9d9", "name": "Delays for Pull Requests and Webhook deliveries", "impact": "critical", "timestamp": "Oct <var data-var='date'>21</var>, <var data-var='time'>14:52</var> - <var data-var='time'>19:22</var> UTC"},
+        {"code": "8tzbpcnl75jp", "name": "Degraded availability for GitHub Actions, GitHub Pages and Webhooks", "impact": "critical", "timestamp": "Oct <var data-var='date'>19</var>, <var data-var='time'>15:49</var> - <var data-var='time'>16:56</var> UTC"},
+        {"code": "vlxrztp88101", "name": "CCA Automations are delayed when starting an Automation", "impact": "minor", "timestamp": "Oct <var data-var='date'>15</var>, <var data-var='time'>18:31</var> - <var data-var='time'>18:56</var> UTC"},
+        {"code": "6yk962mhlr3h", "name": "[Retroactive] Actions workflow run logs delayed", "impact": "minor", "timestamp": "Oct <var data-var='date'>13</var>, <var data-var='time'>20:30</var> - <var data-var='time'>20:30</var> UTC"},
+        {"code": "93njd414rpbx", "name": "Incident with Actions, Pull Requests and Issues", "impact": "minor", "timestamp": "Oct <var data-var='date'>12</var>, <var data-var='time'>12:21</var> - <var data-var='time'>20:16</var> UTC"},
+        {"code": "qpfv5p86dmrl", "name": "Incident with Git Operations, Issues, Actions and Pull Requests", "impact": "critical", "timestamp": "Oct <var data-var='date'>7</var>, <var data-var='time'>17:17</var> - <var data-var='time'>18:04</var> UTC"},
+        {"code": "djlmxz2zd0j7", "name": "Incident with Git Operations, Pull Requests and Actions", "impact": "critical", "timestamp": "Oct <var data-var='date'>7</var>, <var data-var='time'>15:14</var> - <var data-var='time'>16:25</var> UTC"},
+        {"code": "cjwszcf57bff", "name": "Several services are degraded", "impact": "critical", "timestamp": "Oct <var data-var='date'>6</var>, <var data-var='time'>19:57</var> - <var data-var='time'>23:40</var> UTC"},
+        {"code": "2kxnqcxcrr7f", "name": "Disruption with some GitHub services", "impact": "major", "timestamp": "Oct <var data-var='date'>5</var>, <var data-var='time'>23:47</var> - Oct <var data-var='date'>6</var>, <var data-var='time'>01:32</var> UTC"},
+        {"code": "3q1yb5m7ltvb", "name": "Incident with Actions", "impact": "critical", "timestamp": "Oct <var data-var='date'>5</var>, <var data-var='time'>19:11</var> - <var data-var='time'>22:49</var> UTC"},
+        {"code": "2dpbcq5j165n", "name": "Actions Job Delays", "impact": "minor", "timestamp": "Oct <var data-var='date'>1</var>, <var data-var='time'>14:47</var> - <var data-var='time'>17:56</var> UTC"},
+        {"code": "c8466lzvnmsv", "name": "Elevated request latency", "impact": "minor", "timestamp": "Oct <var data-var='date'>1</var>, <var data-var='time'>13:37</var> - <var data-var='time'>13:57</var> UTC"},
+        {"code": "dqn46wtvbdzv", "name": "[Retroactive] Actions workflow run failures after deployment gate approvals", "impact": "minor", "timestamp": "Oct <var data-var='date'>1</var>, <var data-var='time'>02:00</var> - <var data-var='time'>02:00</var> UTC"}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "incidents": [
+    {
+      "id": "121bhnw0ptrb",
+      "name": "Incident with Webhooks and Actions",
+      "impact": "critical",
+      "created_at": "2026-12-02T16:26:01.677Z",
+      "resolved_at": null
+    },
+    {
+      "id": "4vb3myg6142y",
+      "name": "Disruption with some GitHub services",
+      "impact": "minor",
+      "created_at": "2026-12-02T12:37:44.462Z",
+      "resolved_at": "2026-12-02T12:53:24.370Z"
+    },
+    {
+      "id": "8tzbpcnl75jp",
+      "name": "Degraded availability for GitHub Actions, GitHub Pages and Webhooks",
+      "impact": "critical",
+      "created_at": "2026-10-19T15:49:25.828Z",
+      "resolved_at": "2026-10-19T16:56:58.390Z"
+    }
+  ]
+}

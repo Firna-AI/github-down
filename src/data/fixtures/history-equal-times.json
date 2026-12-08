@@ -1,0 +1,27 @@
+{
+  "start_time": "2018-01-01T00:00:00Z",
+  "months": [
+    {
+      "name": "March",
+      "year": 2018,
+      "incidents": [
+        {
+          "code": "7k5590r6stw2",
+          "name": "Incident on 2018-03-23 19:02:28 UTC",
+          "impact": "minor",
+          "timestamp": "Mar <var data-var='date'>23</var>, <var data-var='time'>19:02</var> - <var data-var='time'>19:02</var> UTC"
+        }
+      ]
+    },
+    {
+      "name": "February",
+      "year": 2018,
+      "incidents": []
+    },
+    {
+      "name": "January",
+      "year": 2018,
+      "incidents": []
+    }
+  ]
+}

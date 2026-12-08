@@ -1,0 +1,2382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Outage Otto: will GitHub break today?</title>
+<meta name="description" content="Otto the octopus spins, then lands on today's chance that GitHub breaks. Real incident history from githubstatus.com. For entertainment only.">
+<style>
+:root{
+  --paper:#fff8ef; --paper-2:#fbefdf; --card:#fffdf9;
+  --ink:#231b3d; --ink-2:#524a6c; --ink-3:#736c88;
+  --line:#eadcc8; --line-2:#dcc9ae;
+  --coral:#ff6a55;
+  --cell-0:#efe3d2; --cal-1:#b0ace0; --cal-2:#8981cb; --cal-3:#6456ae; --cal-4:#3d2b7c;
+  --imp-none:#de9f83; --imp-minor:#dc7352; --imp-major:#cf4831; --imp-critical:#9e2320;
+  --disc-idle:#f4e7d5; --band:#f4e7d5; --band-ink:#231b3d;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Lato,Roboto,"Helvetica Neue",Arial,system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.45 var(--font);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+button{font:inherit;color:inherit}
+h1,h2,h3{margin:0}
+[hidden]{display:none!important}
+.sr{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.skip{position:absolute;left:12px;top:-80px;z-index:100;background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:12px;font-weight:800;text-decoration:none}
+.skip:focus{top:12px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1440px;margin:0 auto;padding:0 clamp(20px,5.5vw,80px)}
+
+/* ---------- top bar ---------- */
+.top{max-width:1440px;margin:0 auto;padding:18px clamp(20px,5.5vw,80px) 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:900;font-size:23px;letter-spacing:-.02em;text-decoration:none}
+.brand svg{width:40px;height:40px;flex:none}
+.top nav{display:flex;align-items:center;gap:26px;font-size:15px;font-weight:800}
+.top nav a{text-decoration:none;color:var(--ink-2)}
+.top nav a:hover{color:var(--ink)}
+.top nav .ext{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;box-shadow:inset 0 0 0 2px var(--line-2);color:var(--ink)}
+.top nav .ext:hover{box-shadow:inset 0 0 0 2px var(--ink)}
+
+/* ---------- hero ---------- */
+.hero{max-width:1440px;margin:0 auto;padding:0 clamp(20px,5.5vw,80px) 36px;display:grid;grid-template-columns:minmax(0,1fr) minmax(400px,540px) minmax(0,1.14fr);align-items:center;gap:clamp(16px,2.8vw,44px);min-height:clamp(640px,calc(100svh - 76px),960px)}
+.q .eyebrow{margin:0 0 20px;font-size:14px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.q h1{font-size:clamp(46px,4.7vw,70px);line-height:.93;font-weight:900;letter-spacing:-.04em}
+.q h1 .w-broke{display:none}
+[data-state=down] .q h1 .w-breaks{text-decoration:line-through;text-decoration-thickness:.09em;color:var(--ink-3)}
+[data-state=down] .q h1 .w-broke{display:inline;color:#e8322b}
+.basis{margin:24px 0 0;max-width:31ch;font-size:16px;color:var(--ink-2)}
+.basis a{font-weight:800}
+.stage-col{display:flex;flex-direction:column;align-items:center}
+.stage{position:relative;width:100%;aspect-ratio:480/500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.disc{position:absolute;left:5%;top:6.5%;width:90%;aspect-ratio:1;border-radius:50%;background:var(--disc-idle);overflow:hidden;transition:transform .3s}
+.disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:var(--band);transform:scale(var(--flood,0));transition:transform .75s cubic-bezier(.2,.9,.25,1)}
+.disc::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 46px,rgba(255,255,255,.2) 46px 48px)}
+.otto-host{position:absolute;inset:0}
+.otto{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+.stage:hover .disc{transform:scale(1.015)}
+.spin-btn{margin-top:6px}
+.answer{min-width:0}
+.num{margin:0;display:flex;align-items:flex-start;font-size:clamp(120px,12.6vw,186px);line-height:.8;font-weight:900;letter-spacing:-.065em;color:var(--ink)}
+.num .pct{font-size:.44em;line-height:1;margin:.06em 0 0 .06em;letter-spacing:-.02em}
+.num.wide{font-size:clamp(100px,10.4vw,150px)}
+.is-spinning .num{color:var(--ink-3)}
+.num.pop{animation:pop .55s cubic-bezier(.2,1.6,.35,1)}
+@keyframes pop{0%{transform:scale(.86)}100%{transform:none}}
+.chip{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:7px 15px 7px 11px;border-radius:999px;background:var(--band);color:var(--band-ink);font-size:14px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;transition:background .4s,color .4s}
+.chip::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.is-spinning .chip{background:var(--disc-idle);color:var(--ink-2)}
+.face-head{margin:16px 0 8px;font-size:clamp(30px,2.75vw,42px);line-height:1;font-weight:900;letter-spacing:-.035em}
+.face-sub{margin:0;max-width:30ch;font-size:18px;color:var(--ink-2)}
+.quip{margin:12px 0 0;min-height:1.45em;max-width:32ch;font-size:16px;font-weight:800;color:var(--ink)}
+.quip:empty{display:none}
+.reveal{transition:opacity .45s ease,transform .45s ease}
+.is-spinning .reveal{opacity:0;transform:translateY(10px);transition:none}
+.live-line{display:block;margin-top:2px}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.btn{appearance:none;border:0;border-radius:999px;padding:14px 22px;display:inline-flex;align-items:center;gap:10px;font-size:17px;font-weight:900;white-space:nowrap;cursor:pointer;text-decoration:none;transition:transform .15s ease,background .2s,box-shadow .2s}
+.btn svg{width:20px;height:20px;flex:none}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:#3a2f60}
+.btn-primary:disabled{background:#8f88a6;cursor:progress}
+.btn-ghost{background:transparent;box-shadow:inset 0 0 0 2.5px var(--ink);color:var(--ink)}
+.btn-ghost:hover{background:rgba(35,27,61,.06)}
+.only-mobile{display:none}
+
+/* ---------- receipts ---------- */
+.receipts{background:var(--paper-2);border-top:2px solid var(--line);padding:84px 0 88px}
+.eyebrow-s{margin:0 0 14px;font-size:14px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-2)}
+.r-head{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.9fr);gap:56px;align-items:end}
+.big-count{font-weight:900;letter-spacing:-.045em;line-height:.9}
+.big-count .n{display:block;font-size:clamp(110px,13vw,200px);letter-spacing:-.07em;line-height:.82}
+.big-count .t{display:block;margin-top:14px;font-size:clamp(34px,3.6vw,56px)}
+.lede{margin:22px 0 0;max-width:40ch;font-size:19px;color:var(--ink-2)}
+.lede b{color:var(--ink)}
+.card{background:var(--card);border-radius:24px;box-shadow:0 0 0 2px var(--line)}
+.yearly{margin:0;padding:22px 24px 18px}
+.fig-title{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 14px;font-size:16px;font-weight:900}
+.fig-title span{font-size:13px;font-weight:700;color:var(--ink-3)}
+.yr-plot{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:24px}
+.yr{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;outline-offset:2px;border-radius:6px}
+.yr i{display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:#d9cdbd;position:relative}
+.yr.hot i{background:var(--coral)}
+.yr i b{position:absolute;bottom:100%;left:50%;transform:translate(-50%,-4px);font-size:12px;font-weight:900;color:var(--ink);font-style:normal;white-space:nowrap}
+.yr span{font-size:11.5px;font-weight:800;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.yr:hover i,.yr:focus-visible i{filter:brightness(.92)}
+.yr-base{height:1px;background:var(--line-2);margin-top:-26px;margin-bottom:25px}
+.impact{margin:56px 0 0}
+.seg{display:flex;gap:2px;height:28px}
+.sg{position:relative;border-radius:4px;display:flex;align-items:center;min-width:0;cursor:default;outline-offset:2px}
+.sg span{padding-left:10px;font-size:13px;font-weight:900;white-space:nowrap}
+.sg span[hidden]{display:none}
+.sg:hover,.sg:focus-visible{filter:brightness(1.08)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin:14px 0 0;padding:0;list-style:none;font-size:14px;font-weight:800;color:var(--ink-2)}
+.legend li{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:12px;height:12px;border-radius:3px;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:44px}
+.tile{padding:22px 22px 20px}
+.tile .v{display:block;font-size:clamp(38px,3.4vw,52px);font-weight:900;letter-spacing:-.045em;line-height:1}
+.tile .l{display:block;margin-top:8px;font-size:16px;font-weight:900}
+.tile .s{display:block;margin-top:4px;font-size:14.5px;color:var(--ink-2)}
+.cal-card{margin:44px 0 0;padding:26px 28px 22px}
+.cal-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:20px}
+.cal-head h3{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.cal-head p{margin:4px 0 0;font-size:15px;color:var(--ink-2)}
+.cal-legend{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink-3)}
+.cal-legend i{width:14px;height:14px;border-radius:3px;display:inline-block}
+.cal-legend em{font-style:normal;margin:0 4px}
+.cal-body{position:relative;outline-offset:6px;border-radius:8px}
+.cal-block{display:grid;grid-template-columns:var(--lab) auto;column-gap:8px}
+.cal-block+.cal-block{margin-top:18px}
+.cal-months{grid-column:2;position:relative;height:18px;font-size:12px;font-weight:800;color:var(--ink-3)}
+.cal-months span{position:absolute;top:0;white-space:nowrap}
+.cal-days{grid-column:1;display:grid;grid-template-rows:repeat(7,var(--cell));row-gap:var(--gap);font-size:11px;font-weight:800;color:var(--ink-3);align-items:center}
+.cal-grid{grid-column:2;display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,var(--cell));grid-auto-columns:var(--cell);gap:var(--gap)}
+.c{width:var(--cell);height:var(--cell);border-radius:3px;background:var(--cell-0)}
+.c[data-n="1"]{background:var(--cal-1)}.c[data-n="2"]{background:var(--cal-2)}.c[data-n="3"]{background:var(--cal-3)}.c[data-n="4"]{background:var(--cal-4)}
+.c.worst{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--coral)}
+.c.today{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.c.cur{outline:2px solid var(--ink);outline-offset:1px}
+.c:hover{filter:brightness(1.1)}
+.cal-notes{display:flex;flex-wrap:wrap;gap:8px 26px;margin:18px 0 0;padding:0;list-style:none;font-size:14px;color:var(--ink-2)}
+.cal-notes li{display:inline-flex;align-items:center;gap:9px}
+.cal-notes b{color:var(--ink)}
+.ring{width:14px;height:14px;border-radius:4px;display:inline-block;background:var(--cal-2);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--coral)}
+.ring.t{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+.table-view{margin-top:16px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.table-view summary{cursor:pointer;font-weight:800;color:var(--ink-2)}
+.tv-scroll{max-height:300px;overflow:auto;margin-top:10px;border-radius:12px;box-shadow:0 0 0 1px var(--line)}
+.tv-scroll table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tv-scroll th,.tv-scroll td{text-align:left;padding:7px 14px;border-bottom:1px solid var(--line)}
+.tv-scroll th{position:sticky;top:0;background:var(--card);font-weight:900}
+
+/* ---------- recent ---------- */
+.recent{padding:84px 0 72px}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.sec-head h2{font-size:clamp(34px,3.6vw,52px);font-weight:900;letter-spacing:-.04em;line-height:1}
+.sec-head p{margin:0;font-size:15px;color:var(--ink-2)}
+.inc-list{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.inc-list li{border-bottom:1px solid var(--line-2)}
+.inc-list li.more-row{display:none}
+.inc-list.all li.more-row{display:block}
+.inc{display:grid;grid-template-columns:118px minmax(0,1fr) 104px 128px 104px 18px;grid-template-areas:"imp name date time dur go";align-items:center;gap:18px;padding:16px 12px;text-decoration:none;border-radius:12px;transition:background .15s}
+.inc-imp{grid-area:imp}.inc-name{grid-area:name}.inc-date{grid-area:date}.inc-time{grid-area:time}.inc-dur{grid-area:dur}.inc-go{grid-area:go}
+.inc:hover{background:rgba(35,27,61,.05)}
+.inc:focus-visible{outline-offset:-3px}
+.inc-imp{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:800;color:var(--ink-2)}
+.inc-imp i{width:12px;height:12px;border-radius:50%;flex:none}
+.inc-name{font-weight:800;font-size:17px;line-height:1.3}
+.inc-date,.inc-time,.inc-dur{font-size:15px;color:var(--ink-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.inc-dur{text-align:right}
+.ongoing{display:inline-block;padding:3px 10px;border-radius:999px;background:#e8322b;color:#fff;font-size:12.5px;font-weight:900;letter-spacing:.04em}
+.inc-go{width:18px;height:18px;color:var(--ink-3)}
+.inc:hover .inc-go{color:var(--ink)}
+.more-wrap{margin-top:22px}
+
+/* ---------- footer ---------- */
+.foot{border-top:2px solid var(--line);padding:34px 0 120px;font-size:15px;color:var(--ink-2)}
+.foot .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot p{margin:0}
+.foot .legal{font-weight:800;color:var(--ink)}
+
+/* ---------- tooltip ---------- */
+.tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--paper);padding:9px 12px;border-radius:10px;font-size:13.5px;line-height:1.3;box-shadow:0 8px 24px rgba(35,27,61,.25);max-width:260px;opacity:0;transform:translateY(4px);transition:opacity .12s,transform .12s}
+.tip.on{opacity:1;transform:none}
+.tip b{display:block;font-size:15px;font-weight:900}
+.tip span{opacity:.82}
+
+/* ---------- faces gallery (?faces=1) ---------- */
+.faces{display:none;padding:10px 0 60px}
+.faces-mode .faces{display:block}
+.faces-mode main > section:not(.faces){display:none}
+.faces h1{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.faces .lead{margin:8px 0 26px;color:var(--ink-2)}
+.faces-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
+.face-card{margin:0;padding:16px 16px 18px;text-align:center}
+.face-card .stage{cursor:default;max-width:300px;margin:0 auto}
+.face-card .disc::before{transform:scale(1)}
+.face-card figcaption{margin-top:4px}
+.face-card .chip{margin-top:0}
+.face-card b{display:block;margin-top:10px;font-size:22px;font-weight:900;letter-spacing:-.02em;line-height:1.1}
+.face-card span.s{display:block;margin-top:4px;font-size:14.5px;color:var(--ink-2)}
+.face-key{text-align:left;padding:28px 28px 24px;display:flex;flex-direction:column}
+.face-key h2{font-size:26px;font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.face-key ul{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:9px;font-size:15.5px}
+.face-key li{display:flex;align-items:center;gap:10px}
+.face-key li i{width:14px;height:14px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 2px rgba(35,27,61,.25)}
+.face-key li b{min-width:76px}
+.face-key p{margin:auto 0 0;padding-top:16px;font-size:14px;color:var(--ink-2)}
+
+/* ---------- mockup bar (not part of the design) ---------- */
+.mockbar{position:fixed;right:16px;bottom:16px;z-index:80;font:600 12.5px/1.2 ui-monospace,SFMono-Regular,Menlo,"DejaVu Sans Mono",monospace;color:#f4f1ea}
+.mb-toggle{display:none;border:0;cursor:pointer;background:#141018;color:#f4f1ea;padding:10px 14px;border-radius:999px;font:inherit;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.mb-panel{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#141018;border-radius:999px;padding:7px 7px 7px 16px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.mb-label{opacity:.72;white-space:nowrap}
+.mb-btns{display:flex;gap:4px;flex-wrap:wrap}
+.mb-btns button,.mb-panel a{border:0;cursor:pointer;padding:7px 10px;border-radius:999px;background:#2b2534;color:#f4f1ea;font:inherit;text-decoration:none;white-space:nowrap}
+.mb-btns button:hover,.mb-panel a:hover{background:#3d3548}
+.mb-btns button[aria-pressed=true]{background:#f4f1ea;color:#141018}
+.mb-static{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap;opacity:.85}
+.mb-static input{accent-color:#f4f1ea;margin:0}
+.mb-takes{display:flex;align-items:center;gap:4px;padding-left:10px;border-left:1px solid #3d3548}
+.mb-takes .mb-label{margin-right:3px}
+.mb-takes button{border:0;cursor:pointer;min-width:30px;padding:7px 10px;border-radius:999px;background:#2b2534;color:#f4f1ea;font:inherit}
+.mb-takes button:hover{background:#3d3548}
+.mb-takes button[aria-pressed=true]{background:#ffd23f;color:#141018}
+
+/* ---------- takes sheet (?sheet=1) ---------- */
+.sheet{display:none;padding:10px 0 60px}
+.sheet-mode .sheet{display:block}
+.sheet-mode main > section:not(.sheet){display:none}
+.sheet h1{font-size:44px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.sheet .lead{margin:8px 0 26px;max-width:72ch;color:var(--ink-2)}
+.sheet-grid{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:20px 22px;align-items:stretch}
+.sheet-col{align-self:end;padding:0 6px;font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-2)}
+.sheet-label{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:7px}
+.sheet-label i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(35,27,61,.22)}
+.sheet-label b{font-size:27px;font-weight:900;letter-spacing:-.03em;line-height:1}
+.sheet-label span{font-size:14.5px;line-height:1.3;color:var(--ink-2)}
+.sheet-label em{font-style:normal;padding:3px 9px;border-radius:999px;background:var(--ink);color:var(--paper);font-size:11.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.take-card{position:relative;display:block;padding:14px 16px 18px;text-align:center;text-decoration:none;color:inherit;transition:box-shadow .15s,transform .15s}
+.take-card:hover{box-shadow:0 0 0 2.5px var(--ink);transform:translateY(-2px)}
+.take-card .stage{max-width:272px;margin:0 auto}
+.take-card .disc::before{transform:scale(1)}
+.take-card .chip{margin-top:0;font-size:12.5px}
+.take-card b{display:block;margin-top:10px;font-size:22px;font-weight:900;letter-spacing:-.025em;line-height:1.1}
+.take-card .s{display:block;max-width:31ch;margin:5px auto 0;font-size:14.5px;line-height:1.35;color:var(--ink-2)}
+.take-tag{position:absolute;left:12px;top:12px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);font-size:16px;font-weight:900;line-height:1}
+
+/* ---------- Otto SVG parts ---------- */
+.t-line{fill:none;stroke:#2a1f3d;stroke-width:4.5;stroke-linejoin:round;stroke-linecap:round}
+.t-suck circle{fill:#ffd8cb}
+.otto text{font-family:var(--font)}
+.o-anim{transform-box:view-box;transform-origin:240px 330px}
+.otto[data-anim=shake] .o-anim{animation:shake .14s linear infinite}
+@keyframes shake{0%,100%{transform:translate(0,0)}25%{transform:translate(1.4px,-.6px)}50%{transform:translate(-1.2px,.6px)}75%{transform:translate(.8px,.8px)}}
+.o-pop.pop>*:not(.no-pop){transform-box:fill-box;transform-origin:center;animation:propin .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes propin{0%{opacity:0;transform:scale(.55)}100%{opacity:1;transform:none}}
+.steam path{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;animation:steam 2.6s ease-in-out infinite}
+.steam path+path{animation-delay:1.2s}
+@keyframes steam{0%{opacity:.25;transform:translateY(6px)}30%{opacity:.95}100%{opacity:.2;transform:translateY(-12px)}}
+.twinkle{transform-box:fill-box;transform-origin:center;animation:twinkle 2.2s ease-in-out infinite}
+@keyframes twinkle{0%,100%{transform:scale(.7);opacity:.6}50%{transform:scale(1.08);opacity:1}}
+.drip{animation:drip 2.4s ease-in infinite}
+.drip.d2{animation-delay:1.1s}
+@keyframes drip{0%{transform:translateY(-3px);opacity:.4}12%{opacity:1}86%{opacity:1}100%{transform:translateY(12px);opacity:0}}
+.foam circle{fill:#fff;stroke:#2a1f3d;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:foam .7s ease-in-out infinite alternate}
+.foam circle:nth-child(2){animation-delay:.2s}.foam circle:nth-child(3){animation-delay:.35s}.foam circle:nth-child(4){animation-delay:.5s}
+@keyframes foam{from{transform:scale(.8)}to{transform:scale(1.12)}}
+.alarm{animation:blinkA .6s steps(2,jump-none) infinite}
+@keyframes blinkA{0%{opacity:1}100%{opacity:.25}}
+.cursor{animation:blinkA .9s steps(2,jump-none) infinite}
+.ink-eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.2s infinite}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+.ink-eyes .pup{animation:look 5s ease-in-out infinite}
+@keyframes look{0%,40%{transform:translate(0,0)}50%,85%{transform:translate(12px,-2px)}}
+.ink .b{transform-box:fill-box;transform-origin:center;animation:inkpop .55s cubic-bezier(.2,1.5,.4,1) both;animation-delay:var(--d,0s)}
+@keyframes inkpop{0%{transform:scale(0)}100%{transform:none}}
+.sign{transform-box:fill-box;transform-origin:center top;animation:sign .6s .35s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes sign{0%{transform:translateY(-30px) rotate(-8deg);opacity:0}100%{transform:none;opacity:1}}
+/* takes b and c: prop animations */
+.bobble{animation:bobble 2.6s ease-in-out infinite}
+@keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(4px)}}
+.spin-r{transform-box:fill-box;transform-origin:center;animation:spinr 1.1s linear infinite}
+@keyframes spinr{to{transform:rotate(360deg)}}
+.buzz{animation:buzz .11s linear infinite}
+@keyframes buzz{0%,100%{transform:translate(0,0)}25%{transform:translate(1.8px,-.9px)}50%{transform:translate(-1.6px,.7px)}75%{transform:translate(.9px,1.1px)}}
+.rattle{transform-box:fill-box;transform-origin:center;animation:rattle .16s ease-in-out infinite alternate}
+@keyframes rattle{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+.flicker{transform-box:fill-box;transform-origin:50% 90%;animation:flicker 1.3s ease-in-out infinite}
+@keyframes flicker{0%,100%{transform:scale(1,1)}30%{transform:scale(.9,1.1)}60%{transform:scale(1.06,.93)}}
+.roll{transform-box:view-box;animation:roll 1.33s ease-in-out infinite alternate}
+@keyframes roll{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.crack path{stroke-dasharray:var(--len,240);animation:crack .8s .15s ease-out both}
+@keyframes crack{from{stroke-dashoffset:var(--len,240)}to{stroke-dashoffset:0}}
+.fade-in{animation:fadein .5s ease both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.otto.is-splat .o-body{visibility:hidden}
+.otto:not(.is-splat) .splat{display:none}
+.static-mode *,.static-mode *::before{animation-delay:0s!important}
+.static-mode .disc::before,.static-mode .chip,.static-mode .reveal{transition:none!important}
+.static-mode .o-pop.pop>*,.static-mode .ink .b,.static-mode .sign,.static-mode .fade-in,.static-mode .crack path{animation:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- responsive ---------- */
+@media (max-width:1180px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(340px,460px) minmax(0,1.1fr)}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .faces-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .q .eyebrow{font-size:12.5px;letter-spacing:.1em}
+  .btn{padding:12px 16px;font-size:15.5px;gap:8px}
+}
+@media (max-width:880px){
+  .top{padding-top:14px}
+  .top nav .hide-s{display:none}
+  .brand{font-size:20px}.brand svg{width:34px;height:34px}
+  .hero{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center;gap:0;min-height:0;padding-top:14px;padding-bottom:40px}
+  .q,.answer{display:contents}
+  .q .eyebrow{order:1;margin-bottom:10px;font-size:12px}
+  .q h1{order:2;font-size:clamp(32px,8.6vw,46px);line-height:1;letter-spacing:-.035em;max-width:12em}
+  .stage-col{order:3;width:100%;max-width:clamp(290px,52vw,420px);margin-top:2px}
+  .spin-btn.desk{display:none}
+  .num{order:4;justify-content:center;font-size:clamp(84px,25vw,120px);margin-top:-8px}
+  .num.wide{font-size:clamp(70px,20vw,100px)}
+  .chip{order:5;margin-top:14px;font-size:12.5px}
+  .face-head{order:6;margin-top:12px;font-size:28px}
+  .face-sub{order:7;font-size:16px;max-width:28ch}
+  .quip{order:8;font-size:15px}
+  .actions{order:9;justify-content:center;margin-top:18px}
+  .basis{order:10;margin-top:18px;font-size:14px;max-width:34ch}
+  .only-mobile{display:inline-flex}
+  .btn{padding:12px 18px;font-size:16px}
+  .receipts{padding:56px 0 60px}
+  .r-head{grid-template-columns:minmax(0,1fr);gap:30px}
+  .lede{font-size:17px}
+  .impact{margin-top:40px}
+  .tiles{gap:12px;margin-top:30px}
+  .tile{padding:16px 16px 15px}
+  .tile .l{font-size:14.5px}.tile .s{font-size:13.5px}
+  .cal-card{padding:20px 16px 16px}
+  .cal-head h3{font-size:20px}
+  .recent{padding:56px 0 48px}
+  .inc{grid-template-columns:minmax(0,1fr) 18px;grid-template-areas:"name go" "meta go";gap:6px 12px;padding:14px 6px}
+  .inc-name{grid-area:name;font-size:16px}
+  .inc-meta{grid-area:meta;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+  .inc-meta>*{grid-area:auto}
+  .inc-go{grid-area:go}
+  .inc-dur{text-align:left}
+  .faces-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .sheet h1{font-size:34px}
+  .sheet-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .sheet-col:first-child{display:none}
+  .sheet-label{grid-column:1/-1;flex-direction:row;align-items:center;margin-top:14px}
+  .take-card{padding:10px 8px 12px}
+  .take-card b{font-size:16px}
+  .take-card .s{display:none}
+  .take-tag{width:24px;height:24px;font-size:13px;left:8px;top:8px}
+  .mb-takes{border-left:0;padding-left:0}
+  .mb-toggle{display:inline-flex}
+  .mockbar:not(.open) .mb-panel{display:none}
+  .mockbar.open .mb-panel{position:absolute;right:0;bottom:48px;width:min(92vw,360px);border-radius:18px;padding:14px}
+}
+@media (min-width:881px){.inc-meta{display:contents}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <a class="brand" href="./" aria-label="Outage Otto, home">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4.5c10.2 0 17 7.2 17 16.6 0 5.6-2.6 9.6-6.4 11.7l2.6 7.4c.5 1.5-1.4 2.5-2.4 1.3l-5.2-6.1-1.7 7.2c-.4 1.6-2.7 1.6-3 0l-1.3-6.9-5.2 6.1c-1 1.2-2.9.2-2.4-1.3l2.6-7.4C10.6 30.7 7 26.7 7 21.1 7 11.7 13.8 4.5 24 4.5z" fill="#ff6a55" stroke="#231b3d" stroke-width="2.6" stroke-linejoin="round"/><circle cx="18.2" cy="20.5" r="4.2" fill="#fff" stroke="#231b3d" stroke-width="2"/><circle cx="29.8" cy="20.5" r="4.2" fill="#fff" stroke="#231b3d" stroke-width="2"/><circle cx="18.8" cy="21.4" r="2" fill="#231b3d"/><circle cx="30.4" cy="21.4" r="2" fill="#231b3d"/></svg>
+    Outage Otto
+  </a>
+  <nav aria-label="Sections">
+    <a class="hide-s" href="#history">History</a>
+    <a class="hide-s" href="#recent">Latest incidents</a>
+    <a class="ext" href="https://www.githubstatus.com/" target="_blank" rel="noopener">githubstatus.com
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M3.5 2h6.5v6.5M10 2 2 10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" id="today" aria-labelledby="q-title">
+    <div class="q">
+      <p class="eyebrow" id="eyebrow">Today · Otto’s forecast</p>
+      <h1 id="q-title">Chance GitHub <span class="w-breaks">breaks</span> <span class="w-broke">broke</span> today:</h1>
+      <p class="basis reveal" id="basis"></p>
+    </div>
+
+    <div class="stage-col">
+      <div class="stage" id="stage" title="Spin Otto">
+        <div class="disc" id="disc"></div>
+        <div class="otto-host" id="otto-host"></div>
+      </div>
+      <button class="btn btn-primary spin-btn desk" id="spin" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Spin again
+      </button>
+    </div>
+
+    <div class="answer">
+      <p class="num" id="num" aria-hidden="true"><span class="n">--</span><span class="pct">%</span></p>
+      <span class="chip" id="chip">Spinning</span>
+      <h2 class="face-head reveal" id="face-head">&nbsp;</h2>
+      <p class="face-sub reveal" id="face-sub">&nbsp;</p>
+      <p class="quip" id="quip" aria-live="polite"></p>
+      <div class="actions">
+        <button class="btn btn-primary only-mobile" id="spin-m" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Spin again
+        </button>
+        <button class="btn btn-ghost" id="share" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="share-label">Share the forecast</span>
+        </button>
+      </div>
+    </div>
+    <p class="sr" id="status" aria-live="polite"></p>
+  </section>
+
+  <section class="receipts" id="history" aria-labelledby="r-title">
+    <div class="wrap">
+      <div class="r-head">
+        <div>
+          <p class="eyebrow-s">The receipts</p>
+          <h2 class="big-count" id="r-title"><span class="n" id="r-total">–</span><span class="t">incidents in 365 days.</span></h2>
+          <p class="lede" id="r-lede"></p>
+        </div>
+        <figure class="card yearly" id="yearly">
+          <figcaption class="fig-title">Incidents per year <span id="yr-note"></span></figcaption>
+          <div class="yr-plot" id="yr-plot"></div>
+          <div class="yr-base" aria-hidden="true"></div>
+        </figure>
+      </div>
+
+      <figure class="impact" id="impact">
+        <figcaption class="fig-title">By impact, as GitHub rated each incident</figcaption>
+        <div class="seg" id="seg"></div>
+        <ul class="legend" id="seg-legend"></ul>
+        <table class="sr" id="seg-table"><caption>Incidents by impact in the last 365 days</caption><thead><tr><th>Impact</th><th>Incidents</th></tr></thead><tbody></tbody></table>
+      </figure>
+
+      <div class="tiles" id="tiles"></div>
+
+      <figure class="card cal-card" id="calendar">
+        <div class="cal-head">
+          <div>
+            <h3>A year of incidents, day by day</h3>
+            <p>Each square is one day. Darker squares had more incidents.</p>
+          </div>
+          <div class="cal-legend" aria-hidden="true"><em>Fewer</em><i style="background:var(--cell-0)"></i><i style="background:var(--cal-1)"></i><i style="background:var(--cal-2)"></i><i style="background:var(--cal-3)"></i><i style="background:var(--cal-4)"></i><em>4+ incidents</em></div>
+        </div>
+        <div class="cal-body" id="cal-body" tabindex="0" aria-describedby="cal-help"></div>
+        <ul class="cal-notes" id="cal-notes"></ul>
+        <p class="sr" id="cal-help">Use the arrow keys to move between days. The table below lists every day with an incident.</p>
+        <p class="sr" id="cal-live" aria-live="polite"></p>
+        <details class="table-view">
+          <summary>Show the data as a table</summary>
+          <div class="tv-scroll"><table><thead><tr><th>Day</th><th>Incidents</th><th>Worst impact</th></tr></thead><tbody id="tv-body"></tbody></table></div>
+        </details>
+      </figure>
+    </div>
+  </section>
+
+  <section class="recent" id="recent" aria-labelledby="recent-title">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 id="recent-title">Latest incidents</h2>
+        <p>From githubstatus.com. Times in UTC.</p>
+      </div>
+      <ol class="inc-list" id="inc-list"></ol>
+      <div class="more-wrap"><button class="btn btn-ghost" id="more" type="button"></button></div>
+    </div>
+  </section>
+
+  <section class="faces" id="faces" aria-labelledby="faces-title">
+    <div class="wrap">
+      <h1 id="faces-title">Otto’s faces</h1>
+      <p class="lead">Where Otto can land after a spin: one face per score band, plus Wobbly and Down.</p>
+      <div class="faces-grid" id="faces-grid"></div>
+    </div>
+  </section>
+
+  <section class="sheet" id="sheet" aria-labelledby="sheet-title">
+    <div class="wrap">
+      <h1 id="sheet-title">Pick Otto’s takes</h1>
+      <p class="lead">Three takes for every state. Take a is the current design; b and c are new ideas. Pick one per row. Click a card to open it full size with the spin.</p>
+      <div class="sheet-grid" id="sheet-grid"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p class="legal">Not affiliated with GitHub. For entertainment only. Data: <a href="https://www.githubstatus.com/" target="_blank" rel="noopener">githubstatus.com</a></p>
+    <p id="foot-note">Otto is an original octopus. Times in UTC.</p>
+  </div>
+</footer>
+
+<div class="tip" id="tip" aria-hidden="true"><b></b><span></span></div>
+
+<div class="mockbar" id="mockbar" role="region" aria-label="Mockup controls, not part of the design">
+  <button class="mb-toggle" id="mb-toggle" type="button" aria-expanded="false">Mockup: preview state</button>
+  <div class="mb-panel">
+    <span class="mb-label">Mockup: preview state</span>
+    <div class="mb-btns" id="mb-btns">
+      <button type="button" data-state="today">Today</button>
+      <button type="button" data-state="0">0–20</button>
+      <button type="button" data-state="1">20–40</button>
+      <button type="button" data-state="2">40–60</button>
+      <button type="button" data-state="3">60–80</button>
+      <button type="button" data-state="4">80–100</button>
+      <button type="button" data-state="wobbly">Wobbly</button>
+      <button type="button" data-state="down">Down</button>
+    </div>
+    <div class="mb-takes" id="mb-takes" role="group" aria-label="Take">
+      <span class="mb-label">Take</span>
+      <button type="button" data-take="a">a</button>
+      <button type="button" data-take="b">b</button>
+      <button type="button" data-take="c">c</button>
+    </div>
+    <label class="mb-static"><input type="checkbox" id="mb-static"> No spin</label>
+    <a id="mb-faces" href="?faces=1">All faces</a>
+    <a id="mb-sheet" href="?sheet=1">Compare takes</a>
+  </div>
+</div>
+
+<script src="../data.js"></script>
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   Setup
+   ============================================================ */
+const D = window.GHDATA;
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const SVGNS = 'http://www.w3.org/2000/svg';
+const params = new URLSearchParams(location.search);
+const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FACES_MODE = params.get('faces') === '1';
+const SHEET_MODE = params.get('sheet') === '1';
+let STATIC = params.get('static') === '1' || REDUCED;
+if (STATIC) document.documentElement.classList.add('static-mode');
+const INK = '#2a1f3d';
+
+if (!D) {
+  $('#eyebrow').textContent = 'Otto can’t find today’s data';
+  $('#basis').textContent = 'The incident file did not load. Reload the page to try again.';
+  return;
+}
+
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const MONL = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const WDL = { Sun:'Sunday', Mon:'Monday', Tue:'Tuesday', Wed:'Wednesday', Thu:'Thursday', Fri:'Friday', Sat:'Saturday' };
+const parseISO = s => new Date(s + 'T00:00:00Z');
+const fmtDay = d => `${WD[d.getUTCDay()]} ${d.getUTCDate()} ${MON[d.getUTCMonth()]}`;
+const fmtDayY = d => `${fmtDay(d)} ${d.getUTCFullYear()}`;
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const IMPACT_LABEL = { critical: 'Critical', major: 'Major', minor: 'Minor', none: 'No impact' };
+const IMPACT_VAR = { critical: 'var(--imp-critical)', major: 'var(--imp-major)', minor: 'var(--imp-minor)', none: 'var(--imp-none)' };
+
+/* ============================================================
+   Today's score: the real part is the share of this weekday
+   (UTC) with at least one incident in the last 365 days.
+   ============================================================ */
+const now = new Date();
+const todayKey = WD[now.getUTCDay()];
+const pctOf = k => Math.round(D.weekdayChance[k] * 100);
+const realScore = pctOf(todayKey);
+const bandOf = s => s >= 80 ? 4 : s >= 60 ? 3 : s >= 40 ? 2 : s >= 20 ? 1 : 0;
+const openIncidents = D.recent.filter(r => !r.end);
+
+const BANDS = [
+  { id: 'zen', range: '0–20%', name: 'Zen', head: 'Calm seas.', sub: 'Otto is meditating. Your deploys can relax too.', color: '#8be0be' },
+  { id: 'side', range: '20–40%', name: 'Side-eye', head: 'Probably fine.', sub: 'Otto is sipping coffee with one eyebrow raised.', color: '#b3beff' },
+  { id: 'nervous', range: '40–60%', name: 'Nervous', head: 'Coin flip.', sub: 'Otto has crossed all eight tentacles.', color: '#ffe066' },
+  { id: 'panic', range: '60–80%', name: 'Panic', head: 'Brace yourself.', sub: 'Otto has found the fire extinguisher.', color: '#ffb020' },
+  { id: 'doom', range: '80–100%', name: 'Doom', head: 'It’s going to break.', sub: 'Otto is already typing the postmortem.', color: '#3a2d5f', ink: '#fff8ef' },
+];
+const SPECIAL = {
+  wobbly: { id: 'wobbly', range: 'Minor incident', name: 'Wobbly', head: 'A bit wobbly.', sub: 'A minor incident is open. Otto feels seasick.', color: '#c5e86c' },
+  down: { id: 'down', range: 'Right now', name: 'Down', head: 'It broke.', sub: 'GitHub is down right now. Otto has inked himself.', color: '#ff4f45' },
+};
+const SAMPLE = [12, 31, 47, 68, 88];
+
+/* Takes: take a is the original face for each state. Takes b and c swap
+   in a new look (pose, face, props), pill name, headline and one-liner. */
+const TAKES = {
+  zen: {
+    b: { look: 'zen-b', name: 'Lazy', head: 'Hammock weather.', sub: 'Nothing is on fire, so Otto is reading the docs. For fun.' },
+    c: { look: 'zen-c', name: 'Out of office', head: 'Pool day.', sub: 'Otto set an auto-reply and took the rubber duck to the pool.' },
+  },
+  side: {
+    b: { look: 'side-b', name: 'Refreshing', head: 'Suspiciously green.', sub: 'Otto has refreshed the status page 14 times. He doesn’t buy it.' },
+    c: { look: 'side-c', name: 'Shrug', head: 'Works on my machine.', sub: 'Otto’s laptop says everything is fine. Otto trusts his laptop.' },
+  },
+  nervous: {
+    b: { look: 'nervous-b', name: 'Jittery', head: 'Nail-biter.', sub: 'Otto is biting all eight sets of nails. He doesn’t have nails.' },
+    c: { look: 'nervous-c', name: 'Hazy', head: 'Ask again later.', sub: 'Otto asked the magic 8-ball. It returned “try again later”.' },
+  },
+  panic: {
+    b: { look: 'panic-b', name: 'Clingy', head: 'Hold it together.', sub: 'Otto is physically holding the servers together.' },
+    c: { look: 'panic-c', name: 'Frantic', head: 'The pager went off.', sub: 'Otto is sprinting to his laptop. Eight legs aren’t enough.' },
+  },
+  doom: {
+    b: { look: 'doom-b', name: 'Resigned', head: 'Affairs in order.', sub: 'Otto is writing his will in YAML. The indentation is wrong.' },
+    c: { look: 'doom-c', name: 'Bunker mode', head: 'Take cover.', sub: 'Otto built a bunker out of old laptops. See you Monday.' },
+  },
+  wobbly: {
+    b: { look: 'wobbly-b', name: 'Balancing', head: 'On the ball. Barely.', sub: 'A minor incident is open. Otto is keeping his balance, mostly.' },
+    c: { look: 'wobbly-c', name: 'Slippery', head: 'On thin ice.', sub: 'A minor incident is open. Otto has eight legs and no grip.' },
+  },
+  down: {
+    b: { look: 'down-b', name: 'Splat', head: 'Splat.', sub: 'GitHub is down right now. So is Otto.' },
+    c: { look: 'down-c', name: 'Blue screen', head: 'Otto needs a restart.', sub: 'GitHub is down right now. Otto is collecting some error info.' },
+  },
+};
+const withTake = (meta, take) => {
+  const t = take !== 'a' && TAKES[meta.id] && TAKES[meta.id][take];
+  return t ? { ...meta, ...t, take } : { ...meta, look: meta.id, take: 'a' };
+};
+
+const basisFor = k => `${pctOf(k)}% of ${WDL[k]}s in the past year had at least one GitHub incident. That’s the whole model.`;
+
+function weekdayInBand(b) {
+  const centre = b * 20 + 10;
+  let best = null;
+  for (const k of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
+    const s = pctOf(k);
+    if (bandOf(s) === b && (!best || Math.abs(s - centre) < Math.abs(pctOf(best) - centre))) best = k;
+  }
+  return best;
+}
+
+function buildView(key, take = 'a') {
+  return withTake(buildBase(key), take);
+}
+
+function buildBase(key) {
+  if (key === 'live') {
+    const bad = openIncidents.some(r => r.impact === 'major' || r.impact === 'critical');
+    key = bad ? 'down' : openIncidents.length ? 'wobbly' : 'today';
+  }
+  const realBand = bandOf(realScore);
+  if (key === 'today' || key === String(realBand)) {
+    return { ...BANDS[realBand], key, score: realScore, basis: basisFor(todayKey) };
+  }
+  if (/^[0-4]$/.test(key)) {
+    const b = +key, wd = weekdayInBand(b);
+    if (wd) return { ...BANDS[b], key, score: pctOf(wd), basis: `Preview of this face using ${WDL[wd]}s: ${pctOf(wd)}% of them had at least one incident in the past year.` };
+    let note = `Preview with a sample score. No weekday lands in the ${BANDS[b].range} band in the past year.`;
+    if (b === 4) {
+      const top = Object.keys(D.weekdayChance).sort((x, y) => D.weekdayChance[y] - D.weekdayChance[x])[0];
+      note = `Preview with a sample score. No weekday has reached 80% yet: ${WDL[top]}s come closest at ${pctOf(top)}%.`;
+    }
+    return { ...BANDS[b], key, score: SAMPLE[b], basis: note };
+  }
+  if (key === 'wobbly') {
+    return { ...SPECIAL.wobbly, key, score: realScore, basis: `${basisFor(todayKey)} Preview: a minor incident is open right now.` };
+  }
+  const inc = openIncidents.find(r => r.impact === 'major' || r.impact === 'critical') || null;
+  return { ...SPECIAL.down, key: 'down', score: 100, basis: null, incident: inc };
+}
+
+/* ============================================================
+   Otto: an original octopus, drawn in SVG.
+   Pseudo-3D spin: freckles and face roll around the head,
+   tentacles orbit and flare out with speed.
+   ============================================================ */
+const CX = 240, HCY = 168, HRX = 124, HRYT = 122, HRYB = 118;
+const BASE_Y = 258, RB = 74, KT = 0.14, TLEN = 192, NP = 14;
+const PHI = Array.from({ length: 8 }, (_, i) => (i + 0.5) * Math.PI / 4);
+const BASES = PHI.map(a => [CX + RB * Math.sin(a), BASE_Y + RB * KT * Math.cos(a)]);
+const HEAD_D = 'M240,46C312,46 364,98 364,168C364,222 336,258 304,272Q240,292 176,272C144,258 116,222 116,168C116,98 168,46 240,46Z';
+const BODY = [255, 106, 85], BACK = [214, 74, 61];
+const SHADES = Array.from({ length: 21 }, (_, k) => {
+  const t = k / 20, c = BODY.map((v, j) => Math.round(BACK[j] + (v - BACK[j]) * t));
+  return `rgb(${c[0]},${c[1]},${c[2]})`;
+});
+const SPOTS = [
+  [0.55, 88, 9], [-0.66, 98, 8], [0.98, 124, 10], [-1.08, 130, 9], [1.55, 96, 12], [-1.62, 104, 11],
+  [2.1, 136, 14], [-2.2, 142, 13], [2.62, 88, 12], [-2.72, 94, 11], [3.12, 130, 15], [2.4, 200, 10],
+  [-2.5, 206, 9], [1.92, 204, 8], [-1.86, 198, 8], [2.95, 58, 7], [-2.95, 190, 10]
+];
+
+const f1 = v => Math.round(v * 10) / 10;
+const pt = p => f1(p[0]) + ',' + f1(p[1]);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rxAt = y => { const ry = y < HCY ? HRYT : HRYB, k = (y - HCY) / ry; return HRX * Math.sqrt(Math.max(0, 1 - k * k)); };
+
+function crPath(P, start) {
+  let d = start ? 'M' + pt(P[0]) : '';
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2;
+    d += 'C' + f1(p1[0] + (p2[0] - p0[0]) / 6) + ',' + f1(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+         f1(p2[0] - (p3[0] - p1[0]) / 6) + ',' + f1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + pt(p2);
+  }
+  return d;
+}
+
+// Outline and sucker dots for a tapered tentacle along centreline P (w0 at the base, w1 at the tip).
+function tentacleGeom(P, w0 = 34, w1 = 9) {
+  const n = P.length, L = [], R = [], tan = [], hw = [];
+  for (let k = 0; k < n; k++) {
+    const a = P[k ? k - 1 : 0], b = P[k < n - 1 ? k + 1 : n - 1];
+    let tx = b[0] - a[0], ty = b[1] - a[1];
+    const len = Math.hypot(tx, ty) || 1; tx /= len; ty /= len;
+    const u = k / (n - 1), h = (w1 + (w0 - w1) * Math.pow(1 - u, 1.15)) / 2;
+    tan.push([tx, ty]); hw.push(h);
+    L.push([P[k][0] - ty * h, P[k][1] + tx * h]);
+    R.push([P[k][0] + ty * h, P[k][1] - tx * h]);
+  }
+  const ex = tan[n - 1][0], ey = tan[n - 1][1], ext = hw[n - 1] * 1.4;
+  const cL = [L[n - 1][0] + ex * ext, L[n - 1][1] + ey * ext], cR = [R[n - 1][0] + ex * ext, R[n - 1][1] + ey * ext];
+  const d = crPath(L, true) + 'C' + pt(cL) + ' ' + pt(cR) + ' ' + pt(R[n - 1]) + crPath(R.slice().reverse(), false);
+  let bend = 0;
+  for (let k = 4; k < n; k++) bend += tan[k - 1][0] * tan[k][1] - tan[k - 1][1] * tan[k][0];
+  const side = bend >= 0 ? 1 : -1, dots = [];
+  for (let s = 0; s < 6; s++) {
+    const fk = (0.4 + s * 0.095) * (n - 1), k = Math.floor(fk), fr = fk - k, k2 = Math.min(n - 1, k + 1);
+    const px = P[k][0] + (P[k2][0] - P[k][0]) * fr, py = P[k][1] + (P[k2][1] - P[k][1]) * fr;
+    const h = hw[k] + (hw[k2] - hw[k]) * fr;
+    dots.push([f1(px - side * tan[k][1] * h * 0.5), f1(py + side * tan[k][0] * h * 0.5), f1(Math.max(1.8, h * 0.34))]);
+  }
+  return { d, dots };
+}
+
+function resample(ctrl, n) {
+  const dense = [];
+  for (let i = 0; i < ctrl.length - 1; i++) {
+    const p0 = ctrl[i - 1] || ctrl[i], p1 = ctrl[i], p2 = ctrl[i + 1], p3 = ctrl[i + 2] || p2;
+    for (let s = 0; s < 20; s++) {
+      const t = s / 20, t2 = t * t, t3 = t2 * t;
+      dense.push([0, 1].map(j => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3)));
+    }
+  }
+  dense.push(ctrl[ctrl.length - 1].slice());
+  const acc = [0];
+  for (let i = 1; i < dense.length; i++) acc.push(acc[i - 1] + Math.hypot(dense[i][0] - dense[i - 1][0], dense[i][1] - dense[i - 1][1]));
+  const total = acc[acc.length - 1], out = [];
+  let j = 0;
+  for (let k = 0; k < n; k++) {
+    const target = total * k / (n - 1);
+    while (j < acc.length - 2 && acc[j + 1] < target) j++;
+    const t = (target - acc[j]) / ((acc[j + 1] - acc[j]) || 1);
+    out.push([dense[j][0] + (dense[j + 1][0] - dense[j][0]) * t, dense[j][1] + (dense[j + 1][1] - dense[j][1]) * t]);
+  }
+  return out;
+}
+
+function modelInto(out, i, th, f) {
+  const a0 = th + PHI[i], g0 = 0.12 + 0.72 * f, K = 1.95 * (1 - 0.45 * f), ds = TLEN / (NP - 1);
+  let r = RB, y = BASE_Y;
+  for (let k = 0; k < NP; k++) {
+    const u = k / (NP - 1), a = a0 - 0.95 * f * u;
+    out[k][0] = CX + r * Math.sin(a);
+    out[k][1] = y + r * KT * Math.cos(a);
+    const g = g0 + K * Math.pow(u, 2.5);
+    r += Math.sin(g) * ds;
+    y += Math.cos(g) * ds;
+  }
+}
+
+/* ---------- faces (front-view markup, one group per feature) ---------- */
+const part = (ax, ay, inner) => `<g data-ax="${ax}" data-ay="${ay}">${inner}</g>`;
+const ln = (d, w = 5, col = INK) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const LID = '#f2573f';
+function eye(cx, cy, o = {}) {
+  const rx = o.rx ?? 25, ry = o.ry ?? 29, pr = o.pr ?? 12, px = cx + (o.px ?? 0), py = cy + (o.py ?? 2);
+  let s = `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="#fff"/>`;
+  if (pr) s += `<circle cx="${px}" cy="${py}" r="${pr}" fill="${INK}"/><circle cx="${f1(px + pr * 0.38)}" cy="${f1(py - pr * 0.42)}" r="${f1(Math.max(2.6, pr * 0.32))}" fill="#fff"/>`;
+  if (o.lid) {
+    const yl = cy - ry + 2 * ry * o.lid, dy = yl - cy, hx = rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2));
+    s += `<path d="M${f1(cx - hx)},${f1(yl)}A${rx},${ry} 0 ${yl > cy ? 1 : 0} 1 ${f1(cx + hx)},${f1(yl)}Q${cx},${f1(yl + 4)} ${f1(cx - hx)},${f1(yl)}Z" fill="${LID}"/>`;
+    s += ln(`M${f1(cx - hx - 1)},${f1(yl)}Q${cx},${f1(yl + 4)} ${f1(cx + hx + 1)},${f1(yl)}`, 4);
+  }
+  if (o.blid) { // lower lid, for squints
+    const yl = cy + ry - 2 * ry * o.blid, dy = yl - cy, hx = rx * Math.sqrt(Math.max(0, 1 - (dy / ry) ** 2));
+    s += `<path d="M${f1(cx - hx)},${f1(yl)}A${rx},${ry} 0 ${yl < cy ? 1 : 0} 0 ${f1(cx + hx)},${f1(yl)}Q${cx},${f1(yl - 4)} ${f1(cx - hx)},${f1(yl)}Z" fill="${LID}"/>`;
+    s += ln(`M${f1(cx - hx - 1)},${f1(yl)}Q${cx},${f1(yl - 4)} ${f1(cx + hx + 1)},${f1(yl)}`, 4);
+  }
+  return s + `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="none" stroke="${INK}" stroke-width="4"/>`;
+}
+function closedPath(P) {
+  const n = P.length;
+  let d = 'M' + pt(P[0]);
+  for (let i = 0; i < n; i++) {
+    const p0 = P[(i - 1 + n) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n];
+    d += 'C' + f1(p1[0] + (p2[0] - p0[0]) / 6) + ',' + f1(p1[1] + (p2[1] - p0[1]) / 6) + ' ' +
+         f1(p2[0] - (p3[0] - p1[0]) / 6) + ',' + f1(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + pt(p2);
+  }
+  return d + 'Z';
+}
+function spiral(cx, cy) {
+  let d = '';
+  for (let k = 0; k <= 44; k++) {
+    const t = k / 44, a = t * 2.6 * 2 * Math.PI, r = 2 + t * 16;
+    d += (k ? 'L' : 'M') + f1(cx + r * Math.cos(a)) + ',' + f1(cy + r * Math.sin(a));
+  }
+  return d;
+}
+const cheeks = (fill = '#f0386b', op = 0.32) =>
+  part(164, 218, `<ellipse cx="164" cy="218" rx="16" ry="9" fill="${fill}" opacity="${op}"/>`) +
+  part(316, 218, `<ellipse cx="316" cy="218" rx="16" ry="9" fill="${fill}" opacity="${op}"/>`);
+
+const FACE = {
+  neutral:
+    part(196, 182, eye(196, 182)) + part(284, 182, eye(284, 182)) +
+    part(196, 138, ln('M178,141Q196,131 214,138', 6)) + part(284, 138, ln('M266,138Q284,131 302,141', 6)) +
+    part(240, 236, `<ellipse cx="240" cy="236" rx="9" ry="10.5" fill="#5a1630" stroke="${INK}" stroke-width="4"/>`) + cheeks(),
+  zen:
+    part(196, 188, ln('M175,185Q196,204 217,185', 5) + ln('M179,193l-6,5M188,199l-3,6', 3.5)) +
+    part(284, 188, ln('M263,185Q284,204 305,185', 5) + ln('M301,193l6,5M292,199l3,6', 3.5)) +
+    part(196, 148, ln('M180,151Q196,143 212,149', 5)) + part(284, 148, ln('M268,149Q284,143 300,151', 5)) +
+    part(240, 234, ln('M225,231Q240,245 255,231', 5)) + cheeks('#f0386b', 0.42),
+  side:
+    part(196, 184, eye(196, 184, { px: -11, py: 6, pr: 11, lid: 0.44 })) + part(284, 184, eye(284, 184, { px: -11, py: 6, pr: 11, lid: 0.44 })) +
+    part(196, 120, ln('M172,131Q192,106 218,120', 6)) + part(284, 148, ln('M263,151L306,145', 6)) +
+    part(240, 236, ln('M225,239Q240,242 254,233', 5)) + cheeks('#f0386b', 0.24),
+  nervous:
+    part(196, 182, eye(196, 182, { rx: 26, ry: 31, px: 5, py: -7, pr: 8 })) + part(284, 182, eye(284, 182, { rx: 26, ry: 31, px: 5, py: -7, pr: 8 })) +
+    part(194, 136, ln('M172,147Q190,142 212,126', 6)) + part(286, 136, ln('M268,126Q290,142 308,147', 6)) +
+    part(240, 236, `<rect x="215" y="225" width="50" height="21" rx="9" fill="#fff" stroke="${INK}" stroke-width="4"/>` + ln('M218,235.5H262M228,227.5V243.5M240,227.5V243.5M252,227.5V243.5', 3)) +
+    cheeks('#f0386b', 0.2),
+  panic:
+    part(193, 178, eye(193, 178, { rx: 30, ry: 35, pr: 6.5, py: 0 })) + part(287, 178, eye(287, 178, { rx: 30, ry: 35, pr: 6.5, py: 0 })) +
+    part(192, 116, ln('M167,127Q187,104 214,112', 6)) + part(288, 116, ln('M266,112Q293,104 313,127', 6)) +
+    part(240, 236, `<ellipse cx="240" cy="235" rx="16" ry="16" fill="#5a1630" stroke="${INK}" stroke-width="4"/><ellipse cx="240" cy="243" rx="8.5" ry="4.5" fill="#ff7a9a"/>`),
+  doom:
+    part(196, 186, eye(196, 186, { py: 10, pr: 10, lid: 0.52 }) + ln('M181,221Q196,228 211,221', 3, '#b8392b')) +
+    part(284, 186, eye(284, 186, { py: 10, pr: 10, lid: 0.52 }) + ln('M269,221Q284,228 299,221', 3, '#b8392b')) +
+    part(196, 149, ln('M176,147L215,152', 6)) + part(284, 149, ln('M265,152L304,147', 6)) +
+    part(240, 240, ln('M228,241H252', 5)),
+  wobbly:
+    part(196, 182, `<ellipse cx="196" cy="182" rx="25" ry="29" fill="#fff" stroke="${INK}" stroke-width="4"/>` + ln(spiral(196, 183), 3.5)) +
+    part(284, 182, `<ellipse cx="284" cy="182" rx="25" ry="29" fill="#fff" stroke="${INK}" stroke-width="4"/>` + ln(spiral(284, 183), 3.5)) +
+    part(196, 142, ln('M177,147Q186,135 196,143Q205,150 215,138', 5)) + part(284, 142, ln('M265,138Q275,150 284,143Q294,135 303,147', 5)) +
+    part(240, 238, ln('M220,238q5,-7 10,0t10,0t10,0t10,0', 5)) + cheeks('#58b947', 0.5),
+  down: '',
+};
+
+/* ---------- props, in front-view coordinates ---------- */
+const sparkle = (x, y, s, d) => `<g transform="translate(${x} ${y}) scale(${s})"><path class="twinkle" style="animation-delay:${d}s" d="M0,-13Q2,-2 13,0Q2,2 0,13Q-2,2 -13,0Q-2,-2 0,-13Z" fill="#fff" stroke="${INK}" stroke-width="2.6" stroke-linejoin="round"/></g>`;
+const star5 = (x, y, r, d) => {
+  let p = '';
+  for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * 0.45 : r; p += (k ? 'L' : 'M') + f1(x + rr * Math.cos(a)) + ',' + f1(y + rr * Math.sin(a)); }
+  return `<path class="twinkle" style="animation-delay:${d}s" d="${p}Z" fill="#ffe066" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`;
+};
+const drop = (x, y, s, cls) => `<g transform="translate(${x} ${y}) scale(${s})"><g class="${cls}"><path d="M0,-16C7,-6 11,0 11,5A11,11 0 1 1 -11,5C-11,0 -7,-6 0,-16Z" fill="#9adcff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-5,4a5,5 0 0 0 3,6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g></g>`;
+
+const PROPS = {
+  zen: {
+    back: () => `<circle cx="240" cy="200" r="174" fill="none" stroke="#fff" stroke-width="3" opacity=".65"/><circle cx="240" cy="200" r="206" fill="none" stroke="#fff" stroke-width="2" opacity=".38"/>`,
+    front: () => sparkle(86, 112, 1, 0) + sparkle(398, 92, 0.8, 0.7) + sparkle(424, 250, 0.65, 1.2) + sparkle(58, 262, 0.6, 0.4),
+  },
+  side: {
+    front: () => `<g transform="translate(4 12)"><g class="steam"><path d="M280,190c-7,-8 5,-14 -1,-24c-5,-8 3,-12 1,-18"/><path d="M300,188c-7,-8 5,-14 -1,-24"/></g>
+      <path d="M315,209c21,0 23,30 0,32" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
+      <path d="M315,209c21,0 23,30 0,32" fill="none" stroke="#fff4e2" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M264,200h52v40a14,14 0 0 1 -14,14h-24a14,14 0 0 1 -14,-14z" fill="#fff4e2" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="266" y="216" width="48" height="16" fill="#25a898"/>
+      <text x="290" y="228.5" text-anchor="middle" font-size="11.5" font-weight="900" fill="#fff" letter-spacing=".6">LGTM</text>
+      <ellipse cx="290" cy="200" rx="26" ry="6" fill="#7a4528" stroke="${INK}" stroke-width="4"/></g>`,
+  },
+  nervous: {
+    front: () => drop(346, 110, 1, 'drip') + drop(136, 136, 0.72, 'drip d2'),
+  },
+  panic: {
+    front: () => `<g class="alarm">${ln('M240,30V8M180,42 165,25M300,42 315,25', 5.5)}</g>
+      <g transform="translate(374 330) scale(1.2) translate(-374 -330)">
+      <path d="M377,276C399,268 415,252 421,232" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
+      <path d="M413,238l16,-12 7,9 -16,12z" fill="${INK}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      <g class="foam"><circle cx="445" cy="214" r="9"/><circle cx="459" cy="197" r="12"/><circle cx="447" cy="180" r="7"/><circle cx="469" cy="176" r="6"/></g>
+      <rect x="352" y="284" width="44" height="98" rx="16" fill="#e8322b" stroke="${INK}" stroke-width="4"/>
+      <rect x="359" y="311" width="30" height="31" rx="5" fill="#fff4e2" stroke="${INK}" stroke-width="3"/>
+      <path d="M374,316c5,6 8,10 8,14a8,8 0 1 1 -16,0c0,-4 3,-8 8,-14z" fill="#ffb020" stroke="${INK}" stroke-width="2.5"/>
+      <rect x="364" y="268" width="20" height="18" rx="3" fill="${INK}"/>
+      <path d="M366,269l-16,-10" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+      <rect x="357" y="292" width="6" height="64" rx="3" fill="#fff" opacity=".35"/></g>`,
+  },
+  doom: {
+    front: id => `<defs><radialGradient id="${id}-glow"><stop offset="0" stop-color="#d6ecff" stop-opacity=".8"/><stop offset="1" stop-color="#d6ecff" stop-opacity="0"/></radialGradient></defs>
+      <ellipse cx="240" cy="258" rx="104" ry="30" fill="url(#${id}-glow)" opacity=".7"/>
+      <g transform="rotate(5 408 64)">
+        <rect x="342" y="8" width="132" height="114" rx="9" fill="#fffdf8" stroke="${INK}" stroke-width="3.5"/>
+        <text x="355" y="33" font-size="13.5" font-weight="900" fill="${INK}" letter-spacing=".4">POSTMORTEM</text>
+        <text x="355" y="50" font-size="11" font-weight="800" fill="#736c88">Incident #${D.total + 1}</text>
+        <rect x="355" y="62" width="104" height="6" rx="3" fill="#e4dbcd"/><rect x="355" y="76" width="86" height="6" rx="3" fill="#e4dbcd"/>
+        <rect x="355" y="90" width="96" height="6" rx="3" fill="#e4dbcd"/><rect x="355" y="104" width="44" height="6" rx="3" fill="#e4dbcd"/>
+        <rect class="cursor" x="403" y="101" width="3" height="12" fill="${INK}"/>
+      </g>
+      <rect x="156" y="270" width="168" height="104" rx="11" fill="#cdc6e0" stroke="${INK}" stroke-width="4"/>
+      <circle cx="240" cy="320" r="13" fill="#ece8f6" stroke="${INK}" stroke-width="3"/>
+      <circle cx="240" cy="320" r="5" fill="#cdc6e0"/>
+      <g transform="rotate(-9 190 297)"><rect x="168" y="288" width="44" height="18" rx="4" fill="#ffe066" stroke="${INK}" stroke-width="2.5"/><text x="190" y="301" font-size="9.5" font-weight="900" text-anchor="middle" fill="${INK}">LGTM</text></g>
+      <g transform="rotate(8 293 350)"><rect x="272" y="341" width="42" height="18" rx="9" fill="#ff6a55" stroke="${INK}" stroke-width="2.5"/><text x="293" y="354" font-size="9.5" font-weight="900" text-anchor="middle" fill="#fff">500</text></g>
+      <path d="M140,374h200a8,8 0 0 1 -8,12h-184a8,8 0 0 1 -8,-12z" fill="#a49dbd" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
+  },
+  down: {
+    back: () => `<ellipse cx="240" cy="474" rx="118" ry="13" fill="#17121f" opacity=".6"/>`,
+    front: () => `<g class="ink">
+      <g fill="#17121f">
+        <circle class="b" cx="240" cy="168" r="130"/>
+        <circle class="b" style="--d:.05s" cx="150" cy="116" r="62"/>
+        <circle class="b" style="--d:.08s" cx="332" cy="112" r="66"/>
+        <circle class="b" style="--d:.1s" cx="132" cy="228" r="72"/>
+        <circle class="b" style="--d:.12s" cx="348" cy="230" r="70"/>
+        <circle class="b" style="--d:.06s" cx="240" cy="272" r="86"/>
+        <circle class="b" style="--d:.14s" cx="204" cy="54" r="44"/>
+        <circle class="b" style="--d:.16s" cx="288" cy="56" r="40"/>
+        <path class="b" style="--d:.2s" d="M170,296c8,22 10,40 2,52a9,9 0 0 1 -14,-6c0,-18 4,-32 12,-46z"/>
+        <path class="b" style="--d:.24s" d="M318,300c6,16 8,30 2,40a8,8 0 0 1 -12,-5c0,-14 4,-24 10,-35z"/>
+        <circle class="b" style="--d:.3s" cx="72" cy="96" r="10"/><circle class="b" style="--d:.34s" cx="420" cy="318" r="8"/>
+        <circle class="b" style="--d:.38s" cx="80" cy="332" r="6"/><circle class="b" style="--d:.32s" cx="432" cy="72" r="7"/>
+        <circle class="b" style="--d:.36s" cx="452" cy="196" r="5"/>
+      </g>
+      <g class="ink-eyes">
+        <ellipse cx="204" cy="178" rx="22" ry="26" fill="#fff"/><ellipse cx="276" cy="178" rx="22" ry="26" fill="#fff"/>
+        <circle class="pup" cx="197" cy="184" r="9.5" fill="#17121f"/><circle class="pup" cx="269" cy="184" r="9.5" fill="#17121f"/>
+      </g>
+      <g class="sign">
+        <rect x="164" y="366" width="152" height="74" rx="11" fill="#fff4e2" stroke="${INK}" stroke-width="4.5"/>
+        <text x="240" y="424" text-anchor="middle" font-size="56" font-weight="900" fill="#e8322b" letter-spacing="-1">500</text>
+      </g>
+    </g>`,
+  },
+  wobbly: {
+    front: () => `<g transform="rotate(-30 186 84)"><rect x="156" y="73" width="60" height="22" rx="11" fill="#f6d2ae" stroke="${INK}" stroke-width="3.5"/><rect x="176" y="76" width="20" height="16" rx="3" fill="#e9bb90"/><circle cx="165" cy="80" r="1.6" fill="#c98f63"/><circle cx="168" cy="88" r="1.6" fill="#c98f63"/><circle cx="206" cy="80" r="1.6" fill="#c98f63"/><circle cx="204" cy="88" r="1.6" fill="#c98f63"/></g>
+      ${star5(168, 30, 11, 0)}${star5(312, 26, 9, 0.6)}${star5(372, 70, 8, 1.1)}`,
+  },
+};
+
+/* ---------- poses (tentacle centrelines, front view) ---------- */
+const REL = {
+  0: [[272, 306], [280, 344], [292, 378], [310, 396], [326, 390]],
+  1: [[326, 298], [346, 334], [364, 366], [384, 382], [400, 374]],
+  2: [[334, 282], [372, 306], [400, 338], [420, 364], [434, 360]],
+  3: [[282, 294], [300, 332], [318, 368], [338, 388], [352, 382]],
+  4: [[198, 294], [180, 332], [162, 368], [142, 388], [128, 382]],
+  5: [[146, 282], [108, 306], [80, 338], [60, 364], [46, 360]],
+  6: [[154, 298], [134, 334], [116, 366], [96, 382], [80, 374]],
+  7: [[208, 306], [200, 344], [188, 378], [170, 396], [154, 390]],
+};
+const FRONT = new Set([0, 1, 6, 7]);
+function makePose(over = {}) {
+  return PHI.map((_, i) => {
+    const o = over[i] || {};
+    return { pts: resample([BASES[i], ...(o.pts || REL[i])], NP), layer: o.layer ?? (FRONT.has(i) ? 1 : 0), sway: o.sway ?? 1 };
+  });
+}
+const POSE = {
+  zen: makePose({
+    7: { pts: [[214, 300], [232, 326], [266, 336], [300, 328], [318, 310], [312, 294]], layer: 1 },
+    0: { pts: [[266, 300], [248, 326], [214, 336], [180, 328], [162, 310], [168, 294]], layer: 2 },
+    6: { pts: [[148, 288], [124, 312], [112, 340], [120, 362], [140, 362], [143, 345], [131, 340]] },
+    1: { pts: [[332, 288], [356, 312], [368, 340], [360, 362], [340, 362], [337, 345], [349, 340]] },
+    5: { pts: [[134, 270], [96, 284], [66, 306], [52, 332], [60, 350]] },
+    2: { pts: [[346, 270], [384, 284], [414, 306], [428, 332], [420, 350]] },
+    4: { pts: [[200, 292], [192, 320], [198, 344], [216, 352]] },
+    3: { pts: [[280, 292], [288, 320], [282, 344], [264, 352]] },
+  }),
+  side: makePose({
+    1: { pts: [[338, 280], [362, 272], [368, 250], [356, 234], [340, 234]], layer: 2, sway: 0 },
+    6: { pts: [[146, 282], [126, 298], [124, 320], [142, 334], [166, 330]] },
+  }),
+  nervous: makePose({
+    5: { pts: [[130, 242], [100, 228], [86, 206], [74, 178], [62, 152], [54, 128]] },
+    6: { pts: [[124, 262], [80, 252], [58, 226], [62, 200], [72, 176], [84, 150], [92, 128]] },
+    2: { pts: [[350, 242], [380, 228], [394, 206], [406, 178], [418, 152], [426, 128]] },
+    1: { pts: [[356, 262], [400, 252], [422, 226], [418, 200], [408, 176], [396, 150], [388, 128]] },
+    4: { pts: [[196, 300], [190, 336], [200, 368], [214, 396], [224, 416]] },
+    7: { pts: [[214, 306], [212, 340], [200, 368], [186, 394], [176, 414]] },
+    3: { pts: [[284, 300], [290, 336], [280, 368], [266, 396], [256, 416]] },
+    0: { pts: [[266, 306], [268, 340], [280, 368], [294, 394], [304, 414]] },
+  }),
+  panic: makePose({
+    1: { pts: [[330, 282], [350, 304], [370, 320], [398, 326], [408, 344], [392, 358], [368, 352]], layer: 2, sway: 0 },
+    6: { pts: [[138, 244], [110, 208], [100, 172], [112, 140], [100, 112]] },
+    5: { pts: [[130, 258], [90, 252], [62, 234], [48, 206], [56, 188]] },
+    2: { pts: [[348, 240], [382, 212], [398, 180], [416, 158]] },
+    7: { pts: [[198, 308], [178, 346], [168, 382], [148, 404], [136, 396]] },
+    0: { pts: [[282, 310], [298, 350], [292, 388], [306, 410], [322, 404]] },
+    4: { pts: [[188, 292], [158, 318], [130, 334], [104, 336]] },
+    3: { pts: [[292, 296], [318, 334], [326, 366], [346, 384]] },
+  }),
+  doom: makePose({
+    6: { pts: [[150, 284], [140, 306], [146, 326], [162, 334]], layer: 2, sway: 0 },
+    1: { pts: [[330, 284], [340, 306], [334, 326], [318, 334]], layer: 2, sway: 0 },
+    7: { pts: [[214, 300], [220, 324]] },
+    0: { pts: [[266, 300], [260, 324]] },
+    5: { pts: [[138, 282], [116, 326], [106, 372], [112, 404], [128, 408]] },
+    2: { pts: [[342, 282], [364, 326], [374, 372], [368, 404], [352, 408]] },
+    4: { pts: [[196, 302], [188, 352], [186, 398], [198, 422]] },
+    3: { pts: [[284, 302], [292, 352], [294, 398], [282, 422]] },
+  }),
+  down: makePose({
+    0: { pts: [[264, 296], [262, 316]] },
+    6: { pts: [[156, 300], [146, 330], [152, 356], [170, 372], [186, 380]], layer: 2, sway: 0 },
+    1: { pts: [[324, 300], [334, 330], [328, 356], [310, 372], [294, 380]], layer: 2, sway: 0 },
+    7: { pts: [[206, 296], [200, 318]] },
+    5: { pts: [[150, 282], [130, 300]] },
+    2: { pts: [[330, 282], [350, 300]] },
+    4: { pts: [[202, 290], [196, 310]] },
+    3: { pts: [[278, 290], [284, 310]] },
+  }),
+  wobbly: makePose({
+    6: { pts: [[138, 244], [116, 210], [122, 176], [142, 160]], sway: 0.3 },
+  }),
+};
+
+const LOOKS = {
+  neutral: { face: FACE.neutral, pose: null, lift: 0 },
+  zen: { face: FACE.zen, pose: POSE.zen, props: PROPS.zen, lift: -16 },
+  side: { face: FACE.side, pose: POSE.side, props: PROPS.side, lift: 0 },
+  nervous: { face: FACE.nervous, pose: POSE.nervous, props: PROPS.nervous, lift: 0 },
+  panic: { face: FACE.panic, pose: POSE.panic, props: PROPS.panic, lift: -4 },
+  doom: { face: FACE.doom, pose: POSE.doom, props: PROPS.doom, lift: 0 },
+  down: { face: FACE.down, pose: POSE.down, props: PROPS.down, lift: 0 },
+  wobbly: { face: FACE.wobbly, pose: POSE.wobbly, props: PROPS.wobbly, lift: 0, wobble: true, swayAmp: 1.8 },
+};
+LOOKS.nervous.anim = 'shake';
+
+/* ============================================================
+   Takes b and c. Same Otto, new face, pose and props per state.
+   Extra prop layers: behind (moves with Otto, behind him),
+   top (moves with Otto, above every tentacle), fore (static, in front).
+   ============================================================ */
+const tearAt = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0,-16C7,-6 11,0 11,5A11,11 0 1 1 -11,5C-11,0 -7,-6 0,-16Z" fill="#9adcff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M-5,4a5,5 0 0 0 3,6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/></g>`;
+const wave = (y0, x0, x1, amp, wl) => { let d = `M${x0},${y0}`; for (let x = x0; x < x1; x += wl) d += `q${wl / 4},${-amp} ${wl / 2},0t${wl / 2},0`; return d; };
+const tentacleMarkup = (P, w0, w1, fill = SHADES[20]) => {
+  const g = tentacleGeom(P, w0, w1);
+  return `<g><path d="${g.d}Z" fill="${fill}"/><path class="t-line" d="${g.d}"/><g class="t-suck">${g.dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g></g>`;
+};
+
+Object.assign(FACE, {
+  // 0-20 b: reading the docs in a hammock, reading glasses on
+  'zen-b':
+    part(196, 186, eye(196, 186, { py: 10, pr: 11, lid: 0.46 }) + `<circle cx="196" cy="186" r="33" fill="#fff" fill-opacity=".16" stroke="${INK}" stroke-width="4.5"/>`) +
+    part(284, 186, eye(284, 186, { py: 10, pr: 11, lid: 0.46 }) + `<circle cx="284" cy="186" r="33" fill="#fff" fill-opacity=".16" stroke="${INK}" stroke-width="4.5"/>`) +
+    part(240, 180, ln('M229,182Q240,174 251,182', 4.5)) +
+    part(146, 180, ln('M163,183L128,176', 4.5)) + part(334, 180, ln('M317,183L352,176', 4.5)) +
+    part(196, 139, ln('M178,141Q196,133 214,138', 5)) + part(284, 139, ln('M266,138Q284,133 302,141', 5)) +
+    part(240, 238, ln('M228,236Q240,245 252,236', 5)) + cheeks('#f0386b', 0.38),
+  // 0-20 c: sunglasses, big grin
+  'zen-c':
+    part(196, 190, `<path d="M163,172H229Q233,172 232,178L227,200Q223,213 207,213H185Q169,213 165,200L160,178Q159,172 163,172Z" fill="${INK}"/>` + ln('M174,186l12,-8', 4.5, 'rgba(255,255,255,.5)')) +
+    part(284, 190, `<path d="M251,172H317Q321,172 320,178L315,200Q311,213 295,213H273Q257,213 253,200L248,178Q247,172 251,172Z" fill="${INK}"/>` + ln('M262,186l12,-8', 4.5, 'rgba(255,255,255,.5)')) +
+    part(240, 177, ln('M231,178Q240,172 249,178', 5)) +
+    part(146, 176, ln('M161,178L124,172', 5)) + part(334, 176, ln('M319,178L356,172', 5)) +
+    part(196, 150, ln('M176,153Q196,144 216,150', 5)) + part(284, 150, ln('M264,150Q284,144 304,153', 5)) +
+    part(240, 238, `<path d="M213,229Q240,264 267,229Q240,238 213,229Z" fill="#5a1630" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M229,246Q240,254 251,246Q246,241 240,242Q234,241 229,246Z" fill="#ff7a9a"/>`) +
+    cheeks('#f0386b', 0.42),
+  // 20-40 b: squinting at the status page
+  'side-b':
+    part(196, 186, eye(196, 186, { px: 11, py: 2, pr: 10, lid: 0.42, blid: 0.3 })) +
+    part(284, 186, eye(284, 186, { px: 11, py: 2, pr: 10, lid: 0.42, blid: 0.3 })) +
+    part(196, 148, ln('M174,142Q196,144 217,155', 6)) + part(284, 148, ln('M263,155Q284,144 306,142', 6)) +
+    part(250, 240, ln('M238,241q6,-5 12,0t12,0', 5)) + cheeks('#f0386b', 0.18),
+  // 20-40 c: the ¯\_(ツ)_/¯ face, eyes shut in a happy arc
+  'side-c':
+    part(196, 186, ln('M177,192Q196,170 215,192', 6)) + part(284, 186, ln('M265,192Q284,170 303,192', 6)) +
+    part(196, 136, ln('M175,143Q195,124 217,134', 6)) + part(284, 136, ln('M263,134Q286,124 305,143', 6)) +
+    part(240, 236, ln('M216,230Q240,252 264,230', 5.5)) + cheeks('#f0386b', 0.42),
+  // 40-60 b: biting the tentacle tips
+  'nervous-b':
+    part(196, 180, eye(196, 180, { rx: 27, ry: 32, px: -8, py: -8, pr: 8 })) + part(284, 180, eye(284, 180, { rx: 27, ry: 32, px: -8, py: -8, pr: 8 })) +
+    part(194, 126, ln('M170,138Q188,121 212,120', 6)) + part(286, 126, ln('M268,120Q292,121 310,138', 6)) +
+    part(240, 242, `<ellipse cx="240" cy="244" rx="19" ry="14" fill="#5a1630" stroke="${INK}" stroke-width="4"/>`) +
+    cheeks('#f0386b', 0.2),
+  // 40-60 c: staring into the magic 8-ball
+  'nervous-c':
+    part(196, 182, eye(196, 182, { rx: 27, ry: 31, py: 11, pr: 9 })) + part(284, 182, eye(284, 182, { rx: 27, ry: 31, py: 11, pr: 9 })) +
+    part(194, 133, ln('M172,143Q190,128 213,130', 6)) + part(286, 133, ln('M267,130Q290,128 308,143', 6)) +
+    part(240, 236, `<ellipse cx="240" cy="236" rx="7" ry="8.5" fill="#5a1630" stroke="${INK}" stroke-width="3.5"/>`) +
+    cheeks('#f0386b', 0.18),
+  // 60-80 b: teary, clinging to the rack
+  'panic-b':
+    part(196, 180, eye(196, 180, { rx: 27, ry: 31, pr: 13, py: 5 }) + `<circle cx="187" cy="188" r="3" fill="#fff"/>`) +
+    part(284, 180, eye(284, 180, { rx: 27, ry: 31, pr: 13, py: 5 }) + `<circle cx="275" cy="188" r="3" fill="#fff"/>`) +
+    part(194, 128, ln('M170,140Q192,140 214,118', 6)) + part(286, 128, ln('M266,118Q288,140 310,140', 6)) +
+    part(178, 228, `<path d="M181,209c-3,10 -6,22 -4,40" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M181,209c-3,10 -6,22 -4,40" fill="none" stroke="#9adcff" stroke-width="5.5" stroke-linecap="round"/>`) +
+    part(302, 228, `<path d="M299,209c3,10 6,22 4,40" fill="none" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M299,209c3,10 6,22 4,40" fill="none" stroke="#9adcff" stroke-width="5.5" stroke-linecap="round"/>`) +
+    part(240, 238, `<path d="M216,238Q240,222 264,238Q262,254 240,254Q218,254 216,238Z" fill="#5a1630" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`),
+  // 60-80 c: screaming mid-sprint
+  'panic-c':
+    part(198, 174, eye(198, 174, { rx: 28, ry: 34, pr: 6, px: 10, py: -2 })) + part(286, 174, eye(286, 174, { rx: 28, ry: 34, pr: 6, px: 10, py: -2 })) +
+    part(196, 116, ln('M172,126Q194,120 216,104', 6)) + part(288, 110, ln('M266,104Q288,118 310,122', 6)) +
+    part(246, 244, `<path d="M228,226Q246,218 264,226Q274,250 266,268Q246,276 226,268Q218,250 228,226Z" fill="#5a1630" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M233,228Q246,223 259,228L257,234Q246,230 235,234Z" fill="#fff"/><ellipse cx="246" cy="264" rx="11" ry="5" fill="#ff7a9a"/>`) +
+    cheeks('#f0386b', 0.25),
+  // 80-100 b: solemn, one tear, writing the will
+  'doom-b':
+    part(196, 188, eye(196, 188, { py: 11, pr: 10, lid: 0.56 })) + part(284, 188, eye(284, 188, { py: 11, pr: 10, lid: 0.56 })) +
+    part(196, 150, ln('M178,154Q194,147 213,146', 5)) + part(284, 150, ln('M267,146Q286,147 302,154', 5)) +
+    part(240, 243, ln('M230,246Q240,239 250,246', 5)) +
+    part(306, 228, tearAt(306, 230, 0.55)),
+  // 80-100 c: peeking over the laptop wall
+  'doom-c':
+    part(196, 184, eye(196, 184, { rx: 26, ry: 30, px: -11, py: 3, pr: 11 })) + part(284, 184, eye(284, 184, { rx: 26, ry: 30, px: -11, py: 3, pr: 11 })) +
+    part(196, 150, ln('M176,151Q196,144 215,152', 6)) + part(284, 150, ln('M265,152Q284,144 304,151', 6)),
+  // Wobbly b: concentrating, tongue out
+  'wobbly-b':
+    part(196, 184, eye(196, 184, { py: 9, pr: 10, lid: 0.34 })) + part(284, 184, eye(284, 184, { py: 9, pr: 10 })) +
+    part(196, 150, ln('M176,147Q196,150 215,158', 6)) + part(284, 142, ln('M265,147Q285,136 305,142', 6)) +
+    part(240, 241, ln('M224,240Q240,246 256,238', 5) + `<path d="M243,243q4,13 13,9q5,-3 0,-11z" fill="#ff7a9a" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>`) +
+    cheeks('#f0386b', 0.3),
+  // Wobbly c: frozen, alarmed, teeth chattering
+  'wobbly-c':
+    part(196, 182, eye(196, 182, { rx: 27, ry: 32, py: 11, pr: 8 })) + part(284, 182, eye(284, 182, { rx: 27, ry: 32, py: 11, pr: 8 })) +
+    part(194, 128, ln('M171,134Q190,116 214,124', 6)) + part(286, 128, ln('M266,124Q290,116 309,134', 6)) +
+    part(240, 239, ln('M218,240l7,-6l7,6l7,-6l7,6l7,-6l7,6', 4.5)) +
+    cheeks('#8fd3ff', 0.6),
+  // Down b: the face for the moment before the splat
+  'down-b':
+    part(193, 176, eye(193, 176, { rx: 30, ry: 35, pr: 5.5, py: -4 })) + part(287, 176, eye(287, 176, { rx: 30, ry: 35, pr: 5.5, py: -4 })) +
+    part(192, 112, ln('M168,122Q188,98 214,108', 6)) + part(288, 112, ln('M266,108Q292,98 312,122', 6)) +
+    part(240, 240, `<ellipse cx="240" cy="240" rx="13" ry="17" fill="#5a1630" stroke="${INK}" stroke-width="4"/>`),
+  // Down c: blue screen
+  'down-c':
+    `<rect x="100" y="30" width="280" height="270" fill="#2064d4"/>` +
+    part(196, 150, `<text x="162" y="182" font-size="88" font-weight="800" fill="#fff" letter-spacing="-2">:(</text>`) +
+    part(240, 220, `<text x="164" y="214" font-size="13.5" font-weight="800" fill="#fff">Otto ran into a problem</text><text x="164" y="232" font-size="13.5" font-weight="800" fill="#fff">and needs to restart.</text>`) +
+    part(214, 254, `<text x="172" y="256" font-size="12" font-weight="700" fill="#fff" opacity=".8">0% complete</text>`),
+});
+
+Object.assign(POSE, {
+  'zen-b': makePose({
+    5: { pts: [[142, 246], [106, 230], [86, 196], [92, 158], [118, 134], [150, 124]], layer: 0, sway: 0.2 },
+    2: { pts: [[338, 246], [374, 230], [394, 196], [388, 158], [362, 134], [330, 124]], layer: 0, sway: 0.2 },
+    6: { pts: [[162, 286], [168, 308], [186, 318], [200, 314]], layer: 2, sway: 0 },
+    1: { pts: [[318, 286], [312, 308], [294, 318], [280, 314]], layer: 2, sway: 0 },
+    7: { pts: [[208, 292], [206, 314]], layer: 1, sway: 0 },
+    0: { pts: [[272, 292], [274, 314]], layer: 1, sway: 0 },
+    4: { pts: [[206, 280], [204, 302]], sway: 0 },
+    3: { pts: [[274, 280], [276, 302]], sway: 0 },
+  }),
+  'zen-c': makePose({
+    5: { pts: [[142, 246], [106, 230], [86, 196], [92, 158], [118, 134], [150, 124]], layer: 0, sway: 0.2 },
+    1: { pts: [[334, 270], [358, 264], [372, 246], [372, 226], [364, 212]], layer: 2, sway: 0.1 },
+    6: { pts: [[150, 280], [124, 290], [104, 304], [96, 324], [100, 346]], layer: 2, sway: 0.5 },
+    2: { pts: [[336, 278], [352, 320], [356, 366], [348, 404]], layer: 0 },
+    7: { pts: [[206, 300], [198, 348], [190, 394], [196, 428]], layer: 1 },
+    0: { pts: [[274, 300], [284, 348], [292, 392], [284, 428]], layer: 1 },
+    4: { pts: [[200, 300], [182, 346], [166, 388], [160, 420]], layer: 0 },
+    3: { pts: [[280, 300], [300, 346], [314, 388], [322, 420]], layer: 0 },
+  }),
+  'side-b': makePose({
+    1: { pts: [[334, 266], [360, 258], [376, 238], [380, 216]], layer: 2, sway: 0.1 },
+    6: { pts: [[150, 286], [144, 264], [164, 252], [196, 252], [222, 258]], layer: 2, sway: 0.15 },
+    5: { pts: [[146, 266], [116, 292], [106, 322], [120, 344], [148, 340]], layer: 0, sway: 0.4 },
+    2: { pts: [[334, 266], [364, 290], [374, 320], [362, 342], [336, 340]], layer: 0, sway: 0.4 },
+  }),
+  'side-c': makePose({
+    6: { pts: [[146, 290], [112, 306], [84, 300], [68, 282], [64, 262], [72, 250]], layer: 1, sway: 0.4 },
+    1: { pts: [[334, 290], [368, 306], [396, 300], [412, 282], [416, 262], [408, 250]], layer: 1, sway: 0.4 },
+    5: { pts: [[150, 282], [120, 318], [104, 352], [100, 384], [112, 398]], layer: 0 },
+    2: { pts: [[330, 282], [360, 318], [376, 352], [380, 384], [368, 398]], layer: 0 },
+  }),
+  'nervous-b': makePose({
+    6: { pts: [[148, 292], [138, 320], [154, 336], [178, 316], [200, 280], [222, 256]], layer: 2, sway: 0.2 },
+    7: { pts: [[204, 296], [200, 314], [212, 320], [226, 298], [232, 274], [236, 258]], layer: 2, sway: 0.2 },
+    0: { pts: [[280, 300], [288, 326], [274, 334], [256, 306], [248, 276], [244, 258]], layer: 2, sway: 0.2 },
+    1: { pts: [[330, 290], [344, 308], [330, 318], [304, 302], [278, 274], [258, 254]], layer: 2, sway: 0.2 },
+    5: { pts: [[152, 290], [150, 336], [164, 380], [186, 404], [204, 408]], layer: 0 },
+    4: { pts: [[204, 296], [208, 344], [220, 388], [236, 410]], layer: 0 },
+    3: { pts: [[276, 296], [272, 344], [260, 388], [244, 410]], layer: 0 },
+    2: { pts: [[328, 290], [330, 336], [316, 380], [294, 404], [276, 408]], layer: 0 },
+  }),
+  'nervous-c': makePose({
+    6: { pts: [[156, 288], [150, 320], [160, 352], [180, 372], [200, 376]], layer: 2, sway: 0.1 },
+    1: { pts: [[324, 288], [330, 320], [320, 352], [300, 372], [280, 376]], layer: 2, sway: 0.1 },
+    7: { pts: [[210, 320], [208, 370], [214, 408], [230, 426]], layer: 1 },
+    0: { pts: [[270, 320], [272, 370], [266, 408], [250, 426]], layer: 1 },
+    5: { pts: [[150, 282], [126, 322], [118, 362], [126, 396], [142, 404]], layer: 0 },
+    2: { pts: [[330, 282], [354, 322], [362, 362], [354, 396], [338, 404]], layer: 0 },
+    4: { pts: [[204, 300], [196, 350], [194, 396], [206, 418]], layer: 0 },
+    3: { pts: [[276, 300], [284, 350], [286, 396], [274, 418]], layer: 0 },
+  }),
+  'panic-b': makePose({
+    6: { pts: [[150, 286], [146, 314], [166, 332], [208, 336], [252, 332], [292, 322], [306, 304]], layer: 2, sway: 0.1 },
+    1: { pts: [[332, 290], [338, 340], [326, 382], [294, 398], [246, 400], [202, 394], [182, 380]], layer: 2, sway: 0.1 },
+    5: { pts: [[144, 270], [132, 304], [138, 344], [154, 376], [168, 394]], layer: 0, sway: 0.2 },
+    2: { pts: [[336, 270], [348, 304], [342, 344], [326, 376], [312, 394]], layer: 0, sway: 0.2 },
+    7: { pts: [[198, 320], [178, 382], [160, 432], [146, 452]], layer: 0, sway: 0.3 },
+    0: { pts: [[282, 320], [302, 382], [320, 432], [334, 452]], layer: 0, sway: 0.3 },
+    4: { pts: [[206, 290], [204, 330]], layer: 0, sway: 0 },
+    3: { pts: [[274, 290], [276, 330]], layer: 0, sway: 0 },
+  }),
+  'panic-c': makePose({
+    1: { pts: [[334, 262], [362, 244], [384, 214], [394, 186]], layer: 2, sway: 0.25 },
+    6: { pts: [[146, 272], [112, 268], [84, 252], [64, 230], [58, 206]], layer: 1, sway: 0.6 },
+    0: { pts: [[292, 300], [330, 326], [372, 338], [410, 334], [430, 318]], layer: 1, sway: 0.9 },
+    7: { pts: [[190, 300], [156, 318], [118, 322], [84, 310], [62, 290]], layer: 1, sway: 0.9 },
+    4: { pts: [[200, 292], [194, 330], [212, 358], [240, 364]], layer: 0, sway: 0.8 },
+    3: { pts: [[284, 292], [300, 330], [292, 362], [266, 374]], layer: 0, sway: 0.8 },
+    5: { pts: [[146, 246], [118, 222], [100, 188], [96, 156], [104, 132]], layer: 0, sway: 0.7 },
+    2: { pts: [[334, 246], [358, 218], [368, 186], [364, 154]], layer: 0, sway: 0.7 },
+  }),
+  'doom-b': makePose({
+    6: { pts: [[156, 280], [150, 262], [164, 252], [184, 254]], layer: 2, sway: 0 },
+    1: { pts: [[336, 282], [356, 300], [358, 322], [344, 336]], layer: 2, sway: 0.08 },
+    7: { pts: [[200, 302], [176, 330], [150, 342], [128, 344]], layer: 1, sway: 0.3 },
+    0: { pts: [[280, 302], [300, 330], [324, 344], [350, 348]], layer: 1, sway: 0.3 },
+    5: { pts: [[146, 270], [124, 306], [116, 346], [122, 380]], layer: 0, sway: 0.2 },
+    2: { pts: [[334, 270], [356, 306], [364, 346], [358, 380]], layer: 0, sway: 0.2 },
+    4: { pts: [[206, 292], [204, 332]], layer: 0, sway: 0 },
+    3: { pts: [[274, 292], [276, 332]], layer: 0, sway: 0 },
+  }),
+  'doom-c': makePose({
+    6: { pts: [[150, 250], [132, 232], [130, 212], [144, 203], [160, 206], [166, 219]], layer: 1, sway: 0 },
+    1: { pts: [[330, 250], [348, 232], [350, 212], [336, 203], [320, 206], [314, 219]], layer: 1, sway: 0 },
+    5: { pts: [[150, 280], [140, 320]], layer: 0, sway: 0 }, 2: { pts: [[330, 280], [340, 320]], layer: 0, sway: 0 },
+    7: { pts: [[206, 300], [200, 340]], layer: 1, sway: 0 }, 0: { pts: [[274, 300], [280, 340]], layer: 1, sway: 0 },
+    4: { pts: [[206, 290], [202, 330]], layer: 0, sway: 0 }, 3: { pts: [[274, 290], [278, 330]], layer: 0, sway: 0 },
+  }),
+  'wobbly-b': makePose({
+    7: { pts: [[206, 292], [198, 308], [204, 318], [218, 321]], layer: 1, sway: 0.2 },
+    0: { pts: [[274, 292], [282, 308], [276, 318], [262, 321]], layer: 1, sway: 0.2 },
+    4: { pts: [[206, 282], [192, 302], [188, 318]], layer: 0, sway: 0.2 },
+    3: { pts: [[274, 282], [288, 302], [292, 318]], layer: 0, sway: 0.2 },
+    6: { pts: [[140, 272], [106, 270], [78, 256], [56, 262], [36, 250]], layer: 1, sway: 1.6 },
+    1: { pts: [[340, 262], [372, 240], [396, 212], [422, 204], [440, 184]], layer: 1, sway: 1.6 },
+    5: { pts: [[148, 240], [124, 206], [116, 170], [96, 146], [84, 120]], layer: 0, sway: 1.4 },
+    2: { pts: [[336, 276], [368, 290], [400, 284], [426, 296]], layer: 0, sway: 1.4 },
+  }),
+  // body is lowered by its lift; these points are in body coordinates
+  'wobbly-c': makePose({
+    6: { pts: [[146, 292], [110, 320], [76, 340], [46, 350], [26, 346]], layer: 1, sway: 0.4 },
+    1: { pts: [[334, 292], [372, 320], [408, 338], [436, 342], [452, 330]], layer: 1, sway: 0.4 },
+    7: { pts: [[196, 304], [176, 336], [180, 362], [210, 376], [234, 378]], layer: 1, sway: 0.3 },
+    0: { pts: [[284, 304], [304, 336], [300, 362], [270, 376], [246, 378]], layer: 1, sway: 0.3 },
+    4: { pts: [[206, 290], [180, 318], [150, 344], [128, 362], [112, 368]], layer: 0, sway: 0.3 },
+    3: { pts: [[274, 290], [300, 318], [330, 344], [352, 362], [368, 368]], layer: 0, sway: 0.3 },
+    5: { pts: [[148, 262], [114, 248], [86, 224], [70, 194], [68, 166]], layer: 0, sway: 1.2 },
+    2: { pts: [[332, 262], [366, 248], [394, 224], [410, 194], [412, 166]], layer: 0, sway: 1.2 },
+  }),
+  // flung up while falling
+  'down-b': makePose({
+    6: { pts: [[148, 250], [118, 226], [100, 190], [98, 150], [110, 118]], layer: 1, sway: 1.2 },
+    1: { pts: [[332, 250], [362, 226], [380, 190], [382, 150], [370, 118]], layer: 1, sway: 1.2 },
+    5: { pts: [[150, 236], [136, 198], [136, 156], [148, 116], [166, 92]], layer: 0, sway: 1 },
+    2: { pts: [[330, 236], [344, 198], [344, 156], [332, 116], [314, 92]], layer: 0, sway: 1 },
+    7: { pts: [[190, 286], [154, 298], [118, 296], [88, 280], [70, 256]], layer: 1, sway: 1 },
+    0: { pts: [[290, 286], [326, 298], [362, 296], [392, 280], [410, 256]], layer: 1, sway: 1 },
+    4: { pts: [[196, 258], [170, 244], [148, 220], [138, 192]], layer: 0, sway: 1 },
+    3: { pts: [[284, 258], [310, 244], [332, 220], [342, 192]], layer: 0, sway: 1 },
+  }),
+  // limp and frozen
+  'down-c': makePose({
+    7: { pts: [[206, 300], [198, 348], [192, 392], [184, 420], [166, 428]], layer: 1, sway: 0 },
+    0: { pts: [[274, 300], [282, 348], [288, 392], [296, 420], [314, 428]], layer: 1, sway: 0 },
+    6: { pts: [[160, 292], [140, 336], [128, 380], [122, 412], [104, 422]], layer: 1, sway: 0 },
+    1: { pts: [[320, 292], [340, 336], [352, 380], [358, 412], [376, 422]], layer: 1, sway: 0 },
+    5: { pts: [[150, 280], [120, 316], [100, 356], [90, 392], [72, 404]], layer: 0, sway: 0 },
+    2: { pts: [[330, 280], [360, 316], [380, 356], [390, 392], [408, 404]], layer: 0, sway: 0 },
+    4: { pts: [[204, 290], [190, 336], [176, 380], [164, 410]], layer: 0, sway: 0 },
+    3: { pts: [[276, 290], [290, 336], [304, 380], [316, 410]], layer: 0, sway: 0 },
+  }),
+});
+
+/* ---------- props for takes b and c ---------- */
+const hmLens = (c1, c2) => `M62,266Q240,${c1} 418,266Q240,${c2} 62,266Z`;
+const BOOK = `<path d="M196,254L240,247L284,254L284,258L240,251L196,258Z" fill="#fffdf8" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M240,251L194,258V327L240,322Z" fill="#3d2b7c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M240,251L286,258V327L240,322Z" fill="#4a3891" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+  <text x="263" y="286" text-anchor="middle" font-size="15" font-weight="900" fill="#fff4e2" letter-spacing=".5">DOCS</text>
+  <text x="263" y="299" text-anchor="middle" font-size="7.5" font-weight="800" fill="#c9c0ea">vol 1 of 9</text>
+  <path d="M206,304v12M209,304v12M213,304v12M215,304v12M219,304v12M222,304v12M226,304v12" stroke="#c9c0ea" stroke-width="1.6"/>`;
+const RING = 'M106,300A134,40 0 0 0 374,300L324,294A84,20 0 0 1 156,294Z';
+const GLASS = `<path d="M376,170L394,124" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M376,170L394,124" stroke="#e8322b" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M352,150H388L382,214H358Z" fill="#fff" fill-opacity=".6" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M355,166H385L381,211H359Z" fill="#ff9a5c"/>
+  <path d="M361,172l-2,30" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <circle cx="388" cy="151" r="9" fill="#ffe066" stroke="${INK}" stroke-width="3"/>
+  <path d="M360,152L348,118" stroke="${INK}" stroke-width="3"/>
+  <path d="M326,122Q330,100 348,98Q366,98 370,118Q364,114 358,119Q353,113 347,119Q341,113 336,120Q331,116 326,122Z" fill="#ff7aa8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
+const DUCK = `<path d="M56,318Q54,340 82,342Q108,342 112,322Q114,310 103,308Q97,318 83,316Q68,313 56,318Z" fill="#ffd23f" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="99" cy="300" r="13" fill="#ffd23f" stroke="${INK}" stroke-width="3.5"/>
+  <path d="M110,298q11,0 13,5q-6,5 -14,2z" fill="#ff8a3d" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="93" y="293" width="15" height="8" rx="3" fill="${INK}"/>
+  ${ln('M72,326q9,6 19,0', 3)}`;
+const REFRESH = `<path d="M13.9,8A16,16 0 1 1 8,-13.9" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M1,-22L18,-15L5,-4Z" fill="${INK}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>`;
+function scallopPath(r1, r2, n) {
+  const P = [];
+  for (let k = 0; k < n * 2; k++) { const a = k * Math.PI / n, r = k % 2 ? r2 : r1; P.push([r * Math.cos(a), r * Math.sin(a)]); }
+  return closedPath(P);
+}
+function laptopWall() {
+  const cols = ['#d9d2e6', '#bdb5cf', '#cfc8dc', '#e8e2f0', '#aaa2c4'], stickers = { 7: 'LGTM', 15: '500', 22: 'LGTM', 29: '' };
+  let s = '', n = 0;
+  for (let r = 0; r < 12; r++) {
+    const y = 440 - r * 20, inset = Math.max(0, r - 8) * 24, left = 70 + inset, right = 410 - inset, off = r % 2 ? 52 : 0;
+    for (let x = left - off; x < right; x += 104) {
+      const xa = Math.max(left, x), xb = Math.min(right, x + 100);
+      if (xb - xa < 34) continue;
+      s += `<rect x="${xa}" y="${y}" width="${xb - xa}" height="18" rx="5" fill="${cols[n % 5]}" stroke="${INK}" stroke-width="3"/>` + ln(`M${xa + 7},${y + 13}H${xb - 7}`, 2, '#8f88a6');
+      if (n in stickers && xb - xa > 60) {
+        const t = stickers[n], cx = (xa + xb) / 2;
+        s += t ? `<rect x="${cx - 17}" y="${y + 3}" width="34" height="11" rx="3" fill="${t === '500' ? '#ff6a55' : '#ffe066'}" stroke="${INK}" stroke-width="2"/><text x="${cx}" y="${y + 11.5}" text-anchor="middle" font-size="8" font-weight="900" fill="${t === '500' ? '#fff' : INK}">${t}</text>`
+          : `<circle cx="${cx}" cy="${y + 8}" r="5" fill="#3cc47c" stroke="${INK}" stroke-width="2"/>`;
+      }
+      n++;
+    }
+  }
+  return s;
+}
+function beachBall() {
+  const P = [232, 342], Q = [256, 452], m = [(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2];
+  const len = Math.hypot(Q[0] - P[0], Q[1] - P[1]), nx = -(Q[1] - P[1]) / len, ny = (Q[0] - P[0]) / len;
+  const offs = [-260, -150, -52, 52, 150, 260], cols = ['#e8322b', '#fffdf8', '#4f8df5', '#fffdf8', '#ffd23f'];
+  const cp = o => `${f1(m[0] + nx * o)},${f1(m[1] + ny * o)}`;
+  let s = '';
+  for (let k = 0; k < offs.length - 1; k++) {
+    s += `<path d="M${P}Q${cp(offs[k])} ${Q}Q${cp(offs[k + 1])} ${P}Z" fill="${cols[k]}" stroke="${INK}" stroke-width="2.5"/>`;
+  }
+  return s + `<circle cx="${P[0]}" cy="${P[1]}" r="9" fill="#fffdf8" stroke="${INK}" stroke-width="3"/>`;
+}
+
+Object.assign(PROPS, {
+  'zen-b': {
+    behind: () => `<path d="${hmLens(222, 318)}" fill="#ead6b8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
+    front: id => `<defs><clipPath id="${id}-hm"><path d="${hmLens(318, 440)}"/></clipPath></defs>
+      ${ln('M30,196L62,266M30,196L84,272M30,196L84,286M450,196L418,266M450,196L396,272M450,196L396,286', 3)}
+      <circle cx="30" cy="196" r="9" fill="none" stroke="${INK}" stroke-width="5"/><circle cx="450" cy="196" r="9" fill="none" stroke="${INK}" stroke-width="5"/>
+      <path d="${hmLens(318, 440)}" fill="#fff4e2"/>
+      <g clip-path="url(#${id}-hm)"><path d="${hmLens(340, 355)}" fill="#6456ae"/><path d="${hmLens(381, 396)}" fill="#ffb020"/><path d="${hmLens(416, 423)}" fill="#25a898"/></g>
+      <path d="${hmLens(318, 440)}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+      ${BOOK}`,
+  },
+  'zen-c': {
+    back: id => `<g clip-path="url(#${id}-dc)" class="fade-in"><path d="${wave(322, 0, 480, 7, 40)}V500H0Z" fill="#56c6c4"/>${ln('M66,372q14,-6 28,0M356,392q14,-6 28,0M150,438q14,-6 28,0M300,446q14,-6 28,0', 3.5, 'rgba(255,255,255,.6)')}</g>`,
+    behind: () => `<ellipse cx="240" cy="300" rx="134" ry="40" fill="#ffd23f" stroke="${INK}" stroke-width="4.5"/><ellipse cx="240" cy="294" rx="84" ry="20" fill="#e3a915"/>`,
+    front: id => `<defs><clipPath id="${id}-rg"><path d="${RING}"/></clipPath></defs>
+      <path d="${RING}" fill="#fffdf8"/>
+      <g clip-path="url(#${id}-rg)" fill="#ffd23f"><path d="M240,300L522,403L452,512Z"/><path d="M240,300L302,593L178,593Z"/><path d="M240,300L28,512L-42,403Z"/></g>
+      <path d="${RING}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+      ${ln('M130,316Q152,330 182,336', 4, 'rgba(255,255,255,.8)')}
+      ${GLASS}`,
+    fore: id => `<g clip-path="url(#${id}-dc)" class="fade-in no-pop"><path d="${wave(324, 0, 480, 6, 40)}V500H0Z" fill="#d2f6f4" fill-opacity=".42"/>${ln(wave(324, 0, 480, 6, 40), 3, 'rgba(255,255,255,.55)')}</g>
+      <g class="bobble">${DUCK}</g>`,
+  },
+  'side-b': {
+    front: () => `<g transform="rotate(-10 392 190)">
+        <rect x="359" y="132" width="66" height="116" rx="13" fill="${INK}"/>
+        <rect x="365" y="144" width="54" height="94" rx="6" fill="#fffdf8"/>
+        <rect x="382" y="136.5" width="20" height="3.5" rx="1.75" fill="#5d5378"/>
+        <g transform="translate(392 162) scale(.42)">${REFRESH}</g>
+        <circle cx="392" cy="192" r="15" fill="#3cc47c" stroke="${INK}" stroke-width="3"/>
+        <path d="M385,192l5,5 9,-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="373" y="215" width="38" height="5" rx="2.5" fill="#e4dbcd"/><rect x="379" y="225" width="26" height="5" rx="2.5" fill="#e4dbcd"/>
+      </g>`,
+    top: () => `<g transform="translate(414 96)"><g class="spin-r">${REFRESH}</g></g>
+      <text x="436" y="140" font-size="17" font-weight="900" fill="${INK}">×14</text>`,
+  },
+  'side-c': {
+    front: id => `${tearAt(338, 112, 0.62)}
+      <g transform="translate(396 96) rotate(12)">
+        <path d="M-24,36L-34,76L-18,68L-8,80L0,42Z" fill="#1d8577" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="M24,36L34,76L18,68L8,80L0,42Z" fill="#1d8577" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <path d="${scallopPath(52, 46, 18)}" fill="#25a898" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+        <path id="${id}-wom" d="M-40,0A40,40 0 1 1 40,0A40,40 0 1 1 -40,0" fill="none"/>
+        <text font-size="8.6" font-weight="900" fill="#fff" letter-spacing=".6"><textPath href="#${id}-wom">WORKS ON MY MACHINE • WORKS ON MY MACHINE •</textPath></text>
+        <circle r="31" fill="#fff4e2" stroke="${INK}" stroke-width="3"/>
+        <path d="M-14,1l9,9 18,-20" fill="none" stroke="#25a898" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      ${ln('M50,244q-7,-9 0,-18M90,240q7,-9 0,-18M390,240q-7,-9 0,-18M430,244q7,-9 0,-18', 3.5)}`,
+  },
+  'nervous-b': {
+    front: () => drop(352, 112, 0.95, 'drip') + drop(128, 138, 0.7, 'drip d2'),
+    top: () => `<rect x="228.5" y="231" width="11" height="12" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.6"/><rect x="240.5" y="231" width="11" height="12" rx="3" fill="#fff" stroke="${INK}" stroke-width="2.6"/>
+      <g class="alarm">${ln('M200,236l-11,-5M198,248h-13M200,260l-11,5M280,236l11,-5M282,248h13M280,260l11,5', 3.5)}</g>`,
+  },
+  'nervous-c': {
+    front: () => `${drop(352, 120, 0.9, 'drip')}
+      ${ln('M160,286q-12,34 0,68M146,298q-8,22 0,44M320,286q12,34 0,68M334,298q8,22 0,44', 4.5)}
+      <g class="rattle">
+        <circle cx="240" cy="322" r="66" fill="#211a36" stroke="${INK}" stroke-width="4.5"/>
+        <ellipse cx="212" cy="290" rx="20" ry="10" transform="rotate(-32 212 290)" fill="#fff" opacity=".22"/>
+        <circle cx="240" cy="328" r="39" fill="#2a2470" stroke="#120e22" stroke-width="3"/>
+        <path d="M204,309H276L240,360Z" fill="#4e5ae0" stroke="#7d88ff" stroke-width="2" stroke-linejoin="round"/>
+        <text x="240" y="322" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff" letter-spacing=".3">TRY AGAIN</text>
+        <text x="240" y="333" text-anchor="middle" font-size="8.2" font-weight="900" fill="#fff" letter-spacing=".3">LATER</text>
+      </g>`,
+  },
+  'panic-b': {
+    front: () => {
+      let units = '';
+      for (let k = 0; k < 5; k++) {
+        const y = 272 + k * 34, led = ['#7be07b', '#ffb020', '#ff4f45'];
+        units += `<rect x="184" y="${y}" width="112" height="26" rx="4" fill="#4a4068" stroke="${INK}" stroke-width="2.5"/>` +
+          ln(`M196,${y + 7}v12M203,${y + 7}v12M210,${y + 7}v12M217,${y + 7}v12`, 2.5, '#2a2140') +
+          `<circle cx="262" cy="${y + 13}" r="3.6" fill="${led[k % 3]}"${k % 2 ? ' class="alarm"' : ''}/><circle cx="273" cy="${y + 13}" r="3.6" fill="${led[(k + 1) % 3]}"/><circle cx="284" cy="${y + 13}" r="3.6" fill="#ff4f45" class="alarm"/>`;
+      }
+      return `<rect x="172" y="258" width="136" height="198" rx="10" fill="#2f2748" stroke="${INK}" stroke-width="4.5"/>
+        ${units}
+        <rect x="180" y="452" width="20" height="9" rx="2" fill="${INK}"/><rect x="280" y="452" width="20" height="9" rx="2" fill="${INK}"/>
+        <g transform="rotate(-9 240 357)"><rect x="186" y="347" width="108" height="20" rx="3" fill="#cfc8dc" stroke="${INK}" stroke-width="2.5"/><text x="240" y="361.5" text-anchor="middle" font-size="11" font-weight="900" fill="${INK}" letter-spacing="1">HOTFIX</text></g>
+        ${ln('M118,296l-14,-4M114,326h-16M118,356l-14,4M362,296l14,-4M366,326h16M362,356l14,4', 4)}`;
+    },
+  },
+  'panic-c': {
+    back: () => `<g class="fade-in"><g opacity=".5">${ln('M40,150H118M24,196H92M46,244H134M30,292H104M56,338H120', 6, INK)}${ln('M150,428Q236,466 330,420M186,450Q250,470 306,446', 5, INK)}</g>
+      <g fill="#fff4e2" stroke="${INK}" stroke-width="3"><circle cx="70" cy="396" r="16"/><circle cx="44" cy="384" r="11"/><circle cx="36" cy="406" r="7"/></g></g>`,
+    front: () => `${drop(132, 116, 0.8, 'drip')}${drop(104, 168, 0.6, 'drip d2')}
+      <g transform="rotate(-14 400 160)"><g class="buzz">
+        <rect x="373" y="140" width="56" height="40" rx="9" fill="${INK}"/>
+        <rect x="380" y="147" width="36" height="19" rx="3" fill="#b9f0a8"/>
+        <text x="398" y="161" text-anchor="middle" font-size="10" font-weight="900" fill="${INK}" letter-spacing=".5">SEV1</text>
+        <circle cx="421" cy="172" r="3.6" fill="#ff4f45" class="alarm"/>
+      </g></g>
+      <g class="alarm">${ln('M440,136q8,10 0,22M450,128q12,18 0,36', 4)}</g>
+      <text x="418" y="112" font-size="15" font-weight="900" fill="${INK}" transform="rotate(14 418 112)">BEEP</text>`,
+  },
+  'doom-b': {
+    back: id => `<defs><radialGradient id="${id}-cg"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="98" cy="330" r="80" fill="url(#${id}-cg)" class="fade-in"/>
+      <ellipse cx="98" cy="396" rx="22" ry="5" fill="${INK}" opacity=".35"/>
+      <rect x="86" y="338" width="24" height="56" rx="5" fill="#fff4e2" stroke="${INK}" stroke-width="3.5"/>
+      <path d="M90,341q4,10 8,0q4,14 8,0" fill="none" stroke="#e4dbcd" stroke-width="3"/>
+      ${ln('M98,338v-8', 3)}
+      <g transform="translate(98 318)"><path class="flicker" d="M0,-20C7,-10 9,-4 9,1A9,9 0 1 1 -9,1C-9,-4 -7,-10 0,-20Z" fill="#ffd23f" stroke="${INK}" stroke-width="3"/></g>`,
+    front: () => `<g transform="rotate(-3 250 340)">
+        <path d="M188,254H312V420H188Z" fill="#fffdf8" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/>
+        <rect x="182" y="414" width="136" height="24" rx="12" fill="#efe4d2" stroke="${INK}" stroke-width="3.5"/>
+        <text x="200" y="278" font-size="12.5" font-weight="900" fill="${INK}">will.yaml</text>
+        <g font-family="ui-monospace,SFMono-Regular,Menlo,'DejaVu Sans Mono',monospace" font-size="10" font-weight="700" fill="#524a6c">
+          <text x="200" y="300">otto:</text><text x="212" y="316">tentacles: 8</text><text x="206" y="332">ink: all</text>
+          <text x="212" y="348">heirs:</text><text x="224" y="364">- rubber_duck</text>
+        </g>
+        <path d="M206,337l4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3 4,-3 4,3" fill="none" stroke="#e8322b" stroke-width="2"/>
+      </g>
+      <path d="M306,362L318,348" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+      <path d="M315,351C326,328 344,306 372,290C370,308 356,330 330,348Z" fill="#fff" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+      ${ln('M318,348L368,294', 2.5)}`,
+  },
+  'doom-c': {
+    front: () => `<path d="M124,128C122,62 172,30 240,30C308,30 358,62 356,128Z" fill="#5f6e3b" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+      <path d="M152,72Q172,46 212,39" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".25"/>
+      <g fill="#4a582c"><ellipse cx="290" cy="72" rx="18" ry="9" transform="rotate(-18 290 72)"/><ellipse cx="192" cy="100" rx="14" ry="7" transform="rotate(12 192 100)"/><ellipse cx="326" cy="108" rx="10" ry="6"/></g>
+      <path d="M106,124Q240,140 374,124Q380,134 370,141Q240,157 110,141Q100,134 106,124Z" fill="#4f5d30" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`,
+    fore: id => `<g clip-path="url(#${id}-dc)">${laptopWall()}</g>
+      <g transform="rotate(-5 240 330)"><rect x="174" y="306" width="132" height="46" rx="4" fill="#e9c99a" stroke="${INK}" stroke-width="3.5"/>
+      <rect x="168" y="300" width="24" height="10" fill="#fff" opacity=".55" transform="rotate(-30 180 305)"/><rect x="290" y="300" width="24" height="10" fill="#fff" opacity=".55" transform="rotate(30 302 305)"/>
+      <text x="240" y="336" text-anchor="middle" font-size="18" font-weight="900" fill="#d22b25" letter-spacing=".5">NO DEPLOYS</text></g>`,
+  },
+  'wobbly-b': {
+    back: id => `<defs><clipPath id="${id}-bb"><circle cx="240" cy="394" r="74"/></clipPath></defs>
+      <g clip-path="url(#${id}-bb)"><g class="roll" style="transform-origin:240px 394px"><circle cx="240" cy="394" r="80" fill="#fffdf8"/>${beachBall()}</g></g>
+      <circle cx="240" cy="394" r="74" fill="none" stroke="${INK}" stroke-width="4.5"/>
+      <path d="M190,356Q206,338 232,332" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".7"/>`,
+    front: () => drop(352, 104, 0.8, 'drip') + ln('M26,226q-8,8 0,16M18,220q-12,14 0,28M452,166q8,8 0,16M460,160q12,14 0,28', 3.5),
+  },
+  'wobbly-c': {
+    back: id => `<g clip-path="url(#${id}-dc)">
+        <ellipse cx="240" cy="404" rx="210" ry="60" fill="#e2f5ff" stroke="${INK}" stroke-width="4"/>
+        ${ln('M70,396l40,-14M92,420l34,-12M350,384l40,-12M366,410l28,-10', 4, '#fff')}
+        <ellipse cx="128" cy="436" rx="26" ry="8" fill="#3a83c4" stroke="${INK}" stroke-width="3"/>
+        <g class="crack" style="--len:120">${ln('M240,404L214,418L222,434L196,452M240,404L262,392L290,398L316,386M240,404L246,426L270,440M240,404L206,396L178,402L150,392M222,434L176,438L154,434', 3.5)}</g>
+      </g>`,
+    front: () => ln('M14,330q-8,6 -6,16M24,322q-10,4 -12,14M466,318q8,6 6,16M456,310q10,4 12,14', 3.5) +
+      `<g class="alarm">${ln('M160,40l-12,-12M240,26V8M320,40l12,-12', 5)}</g>`,
+  },
+  'down-b': {
+    fore: id => splatMarkup(id),
+  },
+  'down-c': {},
+});
+
+/* ---------- Down take b: Otto falls and goes splat ---------- */
+const SPL = { cx: 240, cy: 330, k: 0.62, rx: 138, top: 66, bot: 44 };
+const fpt = (r, a, n = 0) => [SPL.cx + r * Math.cos(a) - n * Math.sin(a), SPL.cy + (r * Math.sin(a) + n * Math.cos(a)) * SPL.k];
+// [floor angle (0 = right, +pi/2 = towards you), length, curl]
+const SPLAT_ARMS = [[-0.12, 114, 1.1], [0.68, 110, -0.9], [1.4, 108, 0.7], [2.1, 112, -1], [2.85, 114, 0.9], [-2.45, 110, -1], [-1.75, 98, 0.8]];
+const SPLAT_SPIKES = [[-2.95, 0.22], [-2.25, 0.36], [-1.55, 0.42], [-0.98, 0.32], [-0.4, 0.24], [0.3, 0.22], [0.95, 0.3], [1.65, 0.26], [2.3, 0.3], [2.82, 0.2]];
+function splatMarkup(id) {
+  const C = [SPL.cx, SPL.cy], INKC = '#17121f';
+  const P = [];
+  for (let k = 0; k < 144; k++) {
+    const a = -Math.PI + (k + 0.5) * 2 * Math.PI / 144;
+    let r = 1 + 0.06 * Math.sin(3 * a + 0.4) + 0.05 * Math.sin(7 * a + 1.1);
+    for (const [sa, h] of SPLAT_SPIKES) { const da = Math.atan2(Math.sin(a - sa), Math.cos(a - sa)); r += h * Math.exp(-((da / 0.075) ** 2)); }
+    P.push(fpt(170 * r, a));
+  }
+  const drop = (x, y, r, ry = r) => `<g class="sp-drop" data-x="${f1(x)}" data-y="${f1(y)}"><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(r)}" ry="${f1(ry)}" fill="${INKC}"/></g>`;
+  let floor = '';
+  for (const [sa, h] of SPLAT_SPIKES) { const [x, y] = fpt(170 * (1 + h) * 1.1, sa); floor += drop(x, Math.min(y, 466), 4 + h * 15, (4 + h * 15) * 0.7); }
+  const air = drop(96, 150, 9) + drop(392, 196, 7.5) + drop(150, 92, 5.5) + drop(434, 278, 6) + drop(46, 236, 5) + drop(262, 64, 4.5) + drop(70, 186, 3.5) + drop(420, 128, 4);
+  const arms = SPLAT_ARMS.slice().sort((p, q) => Math.sin(p[0]) - Math.sin(q[0])).map(([a, L, c]) => {
+    const ctrl = [[0, 0], [0.34, 9], [0.68, -6], [0.9, 6], [1.0, 20], [0.96, 32]].map(([s, n]) => fpt(84 + L * s, a, n * c));
+    return tentacleMarkup(resample(ctrl, NP), 36, 9);
+  }).join('');
+  // the head, squashed into a low dome: round on top, flat where it hit the floor
+  const cakeP = [];
+  for (let k = 0; k < 32; k++) {
+    const a = k * 2 * Math.PI / 32, r = 1 + 0.03 * Math.sin(5 * a + 0.7) + 0.02 * Math.sin(9 * a), s = Math.sin(a);
+    cakeP.push([C[0] + SPL.rx * r * Math.cos(a), C[1] + (s < 0 ? SPL.top : SPL.bot) * r * s]);
+  }
+  const cakeD = closedPath(cakeP);
+  const X = (x, y) => ln(`M${x - 15},${y - 11}L${x + 15},${y + 11}M${x + 15},${y - 11}L${x - 15},${y + 11}`, 7);
+  const cake = `<path d="${cakeD}" fill="url(#${id}-hg)"/>
+    <g fill="#ff9a85"><ellipse cx="172" cy="290" rx="10" ry="6"/><ellipse cx="306" cy="284" rx="9" ry="5.5"/><ellipse cx="342" cy="318" rx="7" ry="4.5"/><ellipse cx="134" cy="322" rx="7" ry="4.5"/><ellipse cx="262" cy="274" rx="7" ry="4"/><ellipse cx="212" cy="272" rx="5" ry="3"/></g>
+    <ellipse cx="194" cy="284" rx="36" ry="11" fill="#fff" opacity=".32"/>
+    <ellipse cx="162" cy="338" rx="17" ry="8" fill="#f0386b" opacity=".35"/><ellipse cx="318" cy="338" rx="17" ry="8" fill="#f0386b" opacity=".35"/>
+    ${X(198, 316)}${X(282, 316)}
+    ${ln('M218,346q5.5,-5 11,0t11,0t11,0t11,0', 4.5)}
+    <path d="M247,348q2,15 12,13q7,-2 2,-14z" fill="#ff7a9a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${cakeD}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>`;
+  const sign = `<g transform="rotate(6 340 132)"><rect x="284" y="102" width="112" height="60" rx="11" fill="#fff4e2" stroke="${INK}" stroke-width="4.5"/><text x="340" y="148" text-anchor="middle" font-size="44" font-weight="900" fill="#e8322b" letter-spacing="-1">500</text></g>` +
+    tentacleMarkup(resample([[302, 300], [316, 262], [326, 226], [332, 196], [335, 172]], NP), 32, 10);
+  return `<g class="splat no-pop">
+    <g class="sp-floor">${floor}</g>
+    <g class="sp-ink"><path d="${closedPath(P)}" fill="${INKC}"/></g>
+    <g class="sp-arms">${arms}</g>
+    <g class="sp-sign">${sign}</g>
+    <g class="sp-cake">${cake}</g>
+    <g class="sp-air">${air}</g>
+  </g>`;
+}
+function applySplat(root, p) {
+  const sc = (el, sx, sy, ox, oy) => el.setAttribute('transform', `translate(${f1(ox)} ${f1(oy)}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${f1(-ox)} ${f1(-oy)})`);
+  const eo = t => 1 - (1 - t) ** 3, eb = t => 1 + 2.70158 * (t - 1) ** 3 + 1.70158 * (t - 1) ** 2;
+  const q = s => root.querySelector(s), C = [SPL.cx, SPL.cy];
+  const si = 0.25 + 0.75 * eo(clamp(p / 0.45, 0, 1));
+  sc(q('.sp-ink'), si, si, C[0], C[1]);
+  const sa = 0.3 + 0.7 * eb(clamp(p / 0.6, 0, 1));
+  sc(q('.sp-arms'), sa, sa, C[0], C[1]);
+  const w = (1 - p) * Math.exp(-3 * p) * Math.cos(10 * p); // jelly wobble, exactly at rest when p = 1
+  sc(q('.sp-cake'), 1 + 0.25 * w, 1 - 0.45 * w, C[0], C[1] + SPL.bot);
+  const ss = eb(clamp((p - 0.4) / 0.6, 0, 1)), sign = q('.sp-sign');
+  sc(sign, 1, Math.max(0.001, ss), 302, 300);
+  sign.setAttribute('opacity', ss > 0.02 ? 1 : 0);
+  const e = eo(clamp(p / 0.7, 0, 1)), op = Math.min(1, p * 5).toFixed(2);
+  for (const d of root.querySelectorAll('.sp-drop')) {
+    const dx = +d.dataset.x - C[0], dy = +d.dataset.y - C[1];
+    d.setAttribute('transform', `translate(${f1(-dx * (1 - e))} ${f1(-dy * (1 - e))})`);
+    d.setAttribute('opacity', op);
+  }
+}
+// The drop: crouch, hop, fall, squash. d is ms since Otto landed facing front.
+const DROP_SWAP = 480, DROP_SPREAD = 380;
+function dropFrame(d) {
+  const r = { bob: 0, sx: 1, sy: 1, piv: 430, splat: 0 };
+  if (d < 90) { const k = Math.sin(Math.PI / 2 * d / 90); r.sy = 1 - 0.08 * k; r.sx = 1 + 0.06 * k; }
+  else if (d < 250) { const k = (d - 90) / 160, e = 1 - (1 - k) ** 2, s = Math.sin(Math.PI * Math.min(1, k * 1.4)); r.bob = -50 * e; r.sy = 1 + 0.08 * s - 0.08 * (1 - k) ** 6; r.sx = 1 - 0.06 * s; }
+  else if (d < 440) { const k = (d - 250) / 190, e = k * k; r.piv = 285; r.bob = -50 + 139 * e; r.sy = 1 + 0.2 * e; r.sx = 1 - 0.13 * e; }
+  else { const k = clamp((d - 440) / 45, 0, 1); r.piv = 285; r.bob = 89; r.sy = 1.2 - 0.9 * k; r.sx = 0.87 + 0.68 * k; }
+  if (d >= DROP_SWAP) r.splat = Math.max(0.001, clamp((d - DROP_SWAP) / DROP_SPREAD, 0, 1));
+  return r;
+}
+
+const mkLook = (k, o = {}) => ({ face: FACE[k], pose: POSE[k], props: PROPS[k], lift: 0, ...o });
+Object.assign(LOOKS, {
+  'zen-b': mkLook('zen-b', { bobAmp: 2.5, bobPeriod: 4.6 }),
+  'zen-c': mkLook('zen-c', { lift: -6, bobAmp: 3.5, bobPeriod: 3 }),
+  'side-b': mkLook('side-b'),
+  'side-c': mkLook('side-c', { rot: -5 }),
+  'nervous-b': mkLook('nervous-b', { anim: 'shake' }),
+  'nervous-c': mkLook('nervous-c'),
+  'panic-b': mkLook('panic-b', { anim: 'shake', bobAmp: 1 }),
+  'panic-c': mkLook('panic-c', { lift: -6, rot: 10, bobAmp: 7, bobPeriod: 0.34, swayAmp: 2.2, swayHz: 6 }),
+  'doom-b': mkLook('doom-b', { bobAmp: 1.5 }),
+  'doom-c': mkLook('doom-c', { bobAmp: 0 }),
+  'wobbly-b': mkLook('wobbly-b', { wobble: true, pivot: [240, 320], rot: -2, swayAmp: 1.5, bobAmp: 0 }),
+  'wobbly-c': mkLook('wobbly-c', { lift: 30, wobble: true, wobbleAmp: 2.2, bobAmp: 0 }),
+  'down-b': mkLook('down-b', { drop: true, swayAmp: 1.4 }),
+  'down-c': mkLook('down-c', { rot: -3, swayAmp: 0, bobAmp: 0 }),
+});
+
+let uid = 0;
+function createOtto(host) {
+  const id = 'otto' + (++uid);
+  const svg = document.createElementNS(SVGNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 480 500');
+  svg.setAttribute('class', 'otto');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.innerHTML = `<defs>
+      <radialGradient id="${id}-hg" cx=".36" cy=".26" r=".88"><stop offset="0" stop-color="#ff917b"/><stop offset=".55" stop-color="#ff6a55"/><stop offset="1" stop-color="#e9533f"/></radialGradient>
+      <radialGradient id="${id}-sh"><stop offset="0" stop-color="#231b3d" stop-opacity=".26"/><stop offset="1" stop-color="#231b3d" stop-opacity="0"/></radialGradient>
+      <clipPath id="${id}-hc"><path d="${HEAD_D}"/></clipPath>
+      <clipPath id="${id}-dc"><circle cx="240" cy="248.5" r="216"/></clipPath>
+    </defs>
+    <ellipse class="o-shadow" cx="240" cy="482" rx="132" ry="17" fill="url(#${id}-sh)"/>
+    <g class="o-back"></g>
+    <g class="o-sw" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round" opacity="0">
+      <path class="sw1" d="M26,304A214,40 0 0 1 454,304" stroke-dasharray="70 26 18 26"/>
+      <path class="sw2" d="M70,214A170,30 0 0 1 410,214" stroke-dasharray="50 30 12 30"/>
+    </g>
+    <g class="o-body"><g class="o-anim">
+      <g class="o-behind o-pop"></g>
+      <g class="o-l0"></g>
+      <g class="o-head">
+        <path d="${HEAD_D}" fill="url(#${id}-hg)"/>
+        <g clip-path="url(#${id}-hc)">
+          <g class="o-spots" fill="#ff9a85"></g>
+          <ellipse cx="192" cy="92" rx="38" ry="19" transform="rotate(-24 192 92)" fill="#fff" opacity=".3"/>
+          <g class="o-face"></g>
+        </g>
+        <path d="${HEAD_D}" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linejoin="round"/>
+      </g>
+      <g class="o-l1"></g>
+      <g class="o-props o-pop"></g>
+      <g class="o-l2"></g>
+      <g class="o-top o-pop"></g>
+    </g></g>
+    <g class="o-fore o-pop"></g>
+    <g class="o-swf" fill="none" stroke="${INK}" stroke-width="3.5" stroke-linecap="round" opacity="0">
+      <path class="sw1" d="M454,304A214,40 0 0 1 26,304" stroke-dasharray="70 26 18 26"/>
+      <path class="sw2" d="M410,214A170,30 0 0 1 70,214" stroke-dasharray="50 30 12 30"/>
+    </g>`;
+  host.appendChild(svg);
+  const q = s => svg.querySelector(s);
+  const G = {
+    body: q('.o-body'), shadow: q('.o-shadow'), back: q('.o-back'), behind: q('.o-behind'), props: q('.o-props'), top: q('.o-top'), fore: q('.o-fore'),
+    face: q('.o-face'), spots: q('.o-spots'), sw: q('.o-sw'), swf: q('.o-swf'),
+  };
+  const layers = [q('.o-l0'), q('.o-l1'), q('.o-l2')];
+  const mk = (tag, attrs, parent) => { const e = document.createElementNS(SVGNS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  const T = PHI.map(() => {
+    const grp = mk('g', {}, layers[1]);
+    const t = {
+      grp, fill: mk('path', {}, grp), line: mk('path', { class: 't-line' }, grp), suck: mk('g', { class: 't-suck' }, grp),
+      pts: Array.from({ length: NP }, () => [0, 0]), dots: [],
+    };
+    for (let s = 0; s < 6; s++) t.dots.push(mk('circle', { r: 0 }, t.suck));
+    return t;
+  });
+  const spots = SPOTS.map(([lam, y, r]) => ({ el: mk('ellipse', { cx: 0, cy: y, rx: 0, ry: r }, G.spots), lam, y, r, rx: rxAt(y) }));
+  let look = LOOKS.neutral, parts = [], lookKey = 'neutral', splatEl = null;
+
+  // The landing pop is a CSS animation that ends at transform:none. On a prop
+  // itself it would wipe the prop's SVG transform and replace its own animation
+  // (blink, drip, rattle). So the pop always runs on a plain wrapper.
+  function wrapProps(g) {
+    for (const el of Array.from(g.children)) {
+      if (el.tagName === 'defs' || el.classList.contains('no-pop')) continue;
+      const w = document.createElementNS(SVGNS, 'g');
+      g.insertBefore(w, el);
+      w.appendChild(el);
+    }
+  }
+
+  function setLook(key, opts = {}) {
+    lookKey = key || 'neutral';
+    look = LOOKS[lookKey];
+    G.face.innerHTML = look.face;
+    parts = $$('[data-ax]', G.face).map(el => {
+      const ax = +el.dataset.ax, ay = +el.dataset.ay, rx = rxAt(ay), lam = Math.asin(clamp((ax - CX) / rx, -0.99, 0.99));
+      return { el, ax, rx, lam, c0: Math.cos(lam) };
+    });
+    const P = look.props || {};
+    G.back.innerHTML = P.back ? P.back(id) : '';
+    for (const [g, k] of [[G.behind, 'behind'], [G.props, 'front'], [G.top, 'top'], [G.fore, 'fore']]) {
+      g.innerHTML = P[k] ? P[k](id) : '';
+      wrapProps(g);
+      g.classList.toggle('pop', !!opts.pop);
+    }
+    svg.dataset.look = lookKey;
+    svg.dataset.anim = look.anim || '';
+    splatEl = G.fore.querySelector('.splat');
+    setSplat(0);
+  }
+
+  // 0: Otto is whole. Above 0: Otto has gone splat, spreading out until 1.
+  function setSplat(p) {
+    svg.classList.toggle('is-splat', p > 0 && !!splatEl);
+    if (splatEl && p > 0) applySplat(splatEl, p);
+  }
+
+  function drawTentacle(t, shade) {
+    const g = tentacleGeom(t.pts, 34, 9);
+    t.fill.setAttribute('d', g.d + 'Z');
+    t.line.setAttribute('d', g.d);
+    t.fill.setAttribute('fill', SHADES[Math.round(clamp(shade, 0, 1) * 20)]);
+    g.dots.forEach(([x, y, r], s) => {
+      const dot = t.dots[s];
+      dot.setAttribute('cx', x); dot.setAttribute('cy', y); dot.setAttribute('r', r);
+    });
+    t.suck.setAttribute('opacity', shade > 0.55 ? 1 : 0.55);
+  }
+
+  function render(fr) {
+    const th = fr.theta || 0, f = fr.flare || 0, mix = fr.mix || 0, ts = fr.time || 0, pose = mix > 0 ? look.pose : null;
+    const lift = fr.bob || 0, sx = fr.sx || 1, sy = fr.sy || 1, piv = fr.piv || 430, rp = look.pivot || [240, 330];
+    G.body.setAttribute('transform', `translate(0 ${f1(lift)}) rotate(${f1(fr.tilt || 0)} ${rp[0]} ${rp[1]}) translate(240 ${piv}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-240 -${piv})`);
+    const shs = clamp(1 + lift / 150, 0.6, 1.1);
+    G.shadow.setAttribute('transform', `translate(240 482) scale(${shs.toFixed(3)}) translate(-240 -482)`);
+
+    const order = [];
+    for (let i = 0; i < 8; i++) {
+      const t = T[i];
+      modelInto(t.pts, i, th, f);
+      const depth = Math.cos(th + PHI[i]);
+      let layer = depth >= 0 ? 1 : 0, shade = (depth + 1) / 2;
+      if (pose) {
+        const pp = pose[i], amp = (pp.sway ?? 1) * (look.swayAmp ?? 1) * (ts ? 1 : 0), tt = ts * (look.swayHz || 1);
+        for (let k = 0; k < NP; k++) {
+          const u = k / (NP - 1), w = Math.pow(u, 1.6) * amp;
+          const px = pp.pts[k][0] + Math.sin(tt * 1.7 + i * 0.9 + u * 2.2) * 3.4 * w;
+          const py = pp.pts[k][1] + Math.cos(tt * 1.3 + i * 1.3) * 2.2 * w;
+          t.pts[k][0] += (px - t.pts[k][0]) * mix;
+          t.pts[k][1] += (py - t.pts[k][1]) * mix;
+        }
+        if (mix >= 0.5) layer = pp.layer;
+        shade += ((pp.layer === 0 ? 0.12 : 1) - shade) * clamp(mix, 0, 1);
+      }
+      drawTentacle(t, shade);
+      order.push([layer, depth, i]);
+    }
+    order.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    for (const [layer, , i] of order) layers[layer].appendChild(T[i].grp);
+
+    for (const p of parts) {
+      if (th === 0) { p.el.removeAttribute('transform'); p.el.removeAttribute('opacity'); continue; }
+      const c = Math.cos(th + p.lam);
+      if (c <= 0.02) { p.el.setAttribute('opacity', 0); continue; }
+      const xp = CX + p.rx * Math.sin(th + p.lam), s = c / p.c0;
+      p.el.setAttribute('transform', `translate(${f1(xp - p.ax * s)} 0) scale(${s.toFixed(3)} 1)`);
+      p.el.setAttribute('opacity', Math.min(1, c * 4).toFixed(2));
+    }
+    for (const sp of spots) {
+      const c = Math.cos(th + sp.lam);
+      if (c <= 0) { sp.el.setAttribute('rx', 0); continue; }
+      sp.el.setAttribute('cx', f1(CX + sp.rx * Math.sin(th + sp.lam)));
+      sp.el.setAttribute('rx', f1(sp.r * c));
+      sp.el.setAttribute('opacity', Math.min(1, c * 3).toFixed(2));
+    }
+    const swo = clamp((f - 0.15) * 0.55, 0, 0.45).toFixed(2);
+    G.sw.setAttribute('opacity', swo); G.swf.setAttribute('opacity', swo);
+    const off = f1(-th * 214);
+    for (const p of G.sw.children) p.setAttribute('stroke-dashoffset', off);
+    for (const p of G.swf.children) p.setAttribute('stroke-dashoffset', f1(th * 214));
+  }
+
+  setLook('neutral');
+  render({ theta: 0 });
+  return { svg, setLook, render, setSplat, get look() { return look; }, get key() { return lookKey; } };
+}
+
+// Otto at rest on a look, for the faces gallery and the takes sheet.
+function renderRest(o) {
+  const L = o.look;
+  o.render({ theta: 0, mix: 1, bob: L.lift || 0, tilt: L.rot || 0, time: 0 });
+  if (L.drop) o.setSplat(1);
+}
+
+/* ============================================================
+   Hero: spin, land, reveal
+   ============================================================ */
+const H = {
+  root: $('#today'), num: $('#num'), n: $('#num .n'), chip: $('#chip'), head: $('#face-head'), sub: $('#face-sub'),
+  quip: $('#quip'), basis: $('#basis'), eyebrow: $('#eyebrow'), stage: $('#stage'), disc: $('#disc'),
+  spin: $('#spin'), spinM: $('#spin-m'), share: $('#share'), shareLabel: $('#share-label'), status: $('#status'),
+};
+const QUIPS = {
+  general: ['Same answer. Otto doesn’t do second opinions.', 'Otto reads the same backwards. So does his forecast.', 'Re-running the job didn’t fix it either.', 'Otto is dizzy now. The odds are not.', 'Still {n}%. Otto checked twice.'],
+  zen: ['Inhale. Exhale. Merge.', 'Still calm. Otto is one with the uptime.'],
+  side: ['Another sip. Same verdict.', 'Otto has seen your Friday deploy plan.'],
+  nervous: ['Otto can no longer feel his tentacles.', 'Still crossed. All eight.'],
+  panic: ['The extinguisher is now half empty.', 'Otto has refreshed the status page fourteen times.'],
+  doom: ['The postmortem now has a table of contents.', 'Otto wrote “Lessons learned” in advance.'],
+  down: ['Still down. Otto is staying in the ink.', 'Spinning won’t fix a 500. Otto tried.'],
+  wobbly: ['Still wobbly. Otto blames the minor incident.', 'Otto would like the room to stop spinning.'],
+  'zen-b': ['Otto turned a page. Still nothing broke.', 'Chapter 4: Configuration. Otto is hooked.'],
+  'zen-c': ['The rubber duck says LGTM.', 'Otto’s auto-reply: back when something breaks.'],
+  'side-b': ['Refresh number fifteen. Still green.', 'Otto pulled to refresh so hard he spun around.'],
+  'side-c': ['Still works on Otto’s machine.', 'Otto closed the ticket as “cannot reproduce”.'],
+  'nervous-b': ['Otto has moved on to the backup tentacles.', 'Otto would like this day to be over.'],
+  'nervous-c': ['Otto shook it again: “Outlook not so good.”', '“Cannot predict now.” Neither can Otto.'],
+  'panic-b': ['Otto will not let go. Do not ask him to let go.', 'A server beeped. Otto squeezed harder.'],
+  'panic-c': ['Otto is still running. He forgot where his laptop is.', 'The pager is still going. So is Otto.'],
+  'doom-b': ['The will failed validation on line 5.', 'Otto has left everything to the rubber duck.'],
+  'doom-c': ['Otto added another laptop to the wall.', 'Otto has rations for three more outages.'],
+  'wobbly-b': ['Otto wobbled. Otto recovered. Otto wobbled.', 'No sudden deploys, please. Otto is balancing.'],
+  'wobbly-c': ['Something cracked. Otto is not moving.', 'Otto is waiting for the ice to set.'],
+  'down-b': ['Spinning a pancake doesn’t help. Otto checked.', 'Please don’t step on Otto.'],
+  'down-c': ['Have you tried turning Otto off and on again?', 'Still 0% complete.'],
+};
+
+let otto = null, view = null, respins = 0, raf = 0, landTilt = 0, heroVisible = true;
+new IntersectionObserver(es => { heroVisible = es[es.length - 1].isIntersecting; }).observe(H.stage);
+H.eyebrow.textContent = `Otto’s forecast · ${WD[now.getUTCDay()]} ${now.getUTCDate()} ${MON[now.getUTCMonth()]}`;
+
+function paintResult(v) {
+  H.root.dataset.state = v.id;
+  document.documentElement.style.setProperty('--band', v.color);
+  document.documentElement.style.setProperty('--band-ink', v.ink || '#231b3d');
+  H.chip.textContent = `${v.name} · ${v.range}`;
+  H.head.textContent = v.head;
+  H.sub.textContent = v.sub;
+  H.basis.textContent = '';
+  if (v.id === 'down') {
+    if (v.incident) {
+      const r = v.incident;
+      H.basis.append('Open right now: ');
+      const a = document.createElement('a');
+      a.href = r.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.name;
+      H.basis.append(a, ` (${IMPACT_LABEL[r.impact].toLowerCase()}), since ${r.start} UTC on ${fmtDay(parseISO(r.date))}.`);
+    } else {
+      H.basis.textContent = 'Preview: no major incident is open in this snapshot.';
+    }
+  } else {
+    H.basis.textContent = v.basis;
+  }
+  H.num.classList.toggle('wide', String(v.score).length > 2);
+}
+function setNumber(n) { H.n.textContent = n; }
+
+function land(v, isRespin) {
+  otto.setLook(v.look, { pop: !STATIC });
+  if (STATIC && otto.look.drop) otto.setSplat(1);
+  paintResult(v);
+  setNumber(v.score);
+  H.num.classList.remove('pop'); void H.num.offsetWidth; if (!STATIC) H.num.classList.add('pop');
+  H.disc.style.setProperty('--flood', 1);
+  H.root.classList.remove('is-spinning');
+  H.spin.disabled = false; H.spinM.disabled = false;
+  if (isRespin) {
+    const band = QUIPS[v.look] || QUIPS[v.id] || [], k = respins - 1;
+    const pool = k % 2 === 0 ? band : QUIPS.general;
+    const line = (pool[Math.floor(k / 2) % pool.length] || QUIPS.general[0]).replace('{n}', v.score);
+    H.quip.textContent = line;
+  } else {
+    H.quip.textContent = '';
+  }
+  H.status.textContent = v.id === 'down'
+    ? 'Otto landed on Down. GitHub is down right now.'
+    : `Otto landed on ${v.name}. Chance GitHub breaks today: ${v.score} percent.`;
+}
+
+const TAU = 2 * Math.PI;
+const DEBUG_T = params.has('t') ? Math.max(0, Number(params.get('t')) || 0) : null; // dev aid: freeze the spin at t ms
+// A frozen frame should not depend on CSS transitions still running, so skip them.
+if (DEBUG_T !== null) document.documentElement.classList.add('static-mode');
+
+function startIdle() {
+  cancelAnimationFrame(raf);
+  const tilt0 = landTilt;
+  const draw = (el, ts) => {
+    const L = otto.look;
+    let tilt = tilt0 * Math.exp(-el / 320) * Math.cos(el / 1000 * TAU * 1.7);
+    if (L.wobble) tilt += (L.wobbleAmp ?? 4.5) * Math.sin(ts * TAU * 0.75) * smooth(0, 600, el);
+    const bob = L.lift + (REDUCED ? 0 : Math.sin(ts * TAU / (L.bobPeriod || 3.6)) * (L.bobAmp ?? 4.5));
+    otto.render({ theta: 0, flare: 0, tilt: (L.rot || 0) + (REDUCED ? 0 : tilt), bob, mix: 1, time: REDUCED ? 0 : ts });
+  };
+  draw(0, performance.now() / 1000);
+  if (REDUCED || DEBUG_T !== null) return;
+  let t0 = null;
+  const frame = now => {
+    if (t0 === null) t0 = now;
+    if (heroVisible) draw(now - t0, now / 1000);
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
+
+function showStatic(v) {
+  cancelAnimationFrame(raf);
+  view = v;
+  land(v, false);
+  landTilt = 0;
+  startIdle();
+}
+
+function spin(v, isRespin) {
+  cancelAnimationFrame(raf);
+  view = v;
+  if (STATIC) {
+    if (isRespin) { land(v, true); landTilt = 0; startIdle(); } else showStatic(v);
+    return;
+  }
+  paintResult(v);
+  H.root.classList.add('is-spinning');
+  H.disc.style.setProperty('--flood', 0);
+  H.spin.disabled = true; H.spinM.disabled = true;
+  H.chip.textContent = 'Spinning…';
+  otto.setLook('neutral');
+  const WIND = 260, SPIN = 2350, C = 0.6, turns = isRespin ? 3 : 4, total = turns * TAU, start = -0.5;
+  const ease = u => 1 + (C + 1) * (u - 1) ** 3 + C * (u - 1) ** 2;
+  const dEase = u => 3 * (C + 1) * (u - 1) ** 2 + 2 * C * (u - 1);
+  const uLand = 1 - C / (C + 1); // first moment the face is back at the front
+  let landed = false, tLand = 0, lastScr = -1e9;
+
+  // One frame at t ms after the start. Returns true once Otto has settled.
+  const step = t => {
+    let th, f = 0, tilt = 0, mix = 0, sx = 1, sy = 1;
+    if (t < WIND) {
+      const w = Math.max(0, t) / WIND;
+      th = start * (0.5 - 0.5 * Math.cos(Math.PI * w));
+      sy = 1 - 0.035 * Math.sin(Math.PI * w); sx = 2 - sy;
+    } else {
+      const u = Math.min(1, (t - WIND) / SPIN);
+      th = start + (total - start) * ease(u);
+      f = clamp((total - start) * dEase(u) / SPIN / 0.03, 0, 1);
+      if (!landed && u >= uLand) { landed = true; tLand = t; land(v, isRespin); }
+      const amp = landed ? 7 * Math.exp(-(t - tLand) / 380) : 7 * smooth(0.2, 0.6, u);
+      tilt = amp * Math.sin(t / 1000 * TAU * 1.7);
+      landTilt = amp;
+      if (landed) {
+        const m = clamp((t - tLand) / 560, 0, 1);
+        mix = 1 + 2.2 * (m - 1) ** 3 + 1.2 * (m - 1) ** 2;
+        const sq = clamp((t - tLand) / 240, 0, 1);
+        sy = 1 - 0.05 * Math.sin(Math.PI * sq); sx = 1 + 0.035 * Math.sin(Math.PI * sq);
+      }
+      // a look with a drop (the splat) needs longer than the usual settle
+      if (u >= 1 && t - tLand > (otto.look.drop ? DROP_SWAP + DROP_SPREAD + 60 : 600)) return true;
+    }
+    if (!landed && t - lastScr > 45 + 190 * (1 - f)) { lastScr = t; setNumber(Math.floor(Math.random() * 100)); }
+    const L = otto.look, km = clamp(mix, 0, 1);
+    let bob = -14 * f + (landed ? (L.lift || 0) * km : 0), piv = 430;
+    if (landed) tilt += (L.rot || 0) * km;
+    if (landed && L.drop) {
+      const r = dropFrame(t - tLand);
+      bob += r.bob; sx = r.sx; sy = r.sy; piv = r.piv;
+      otto.setSplat(r.splat);
+    }
+    otto.render({ theta: ((th % TAU) + TAU) % TAU, flare: f, tilt, bob, sx, sy, piv, mix, time: t / 1000 });
+    return false;
+  };
+
+  if (DEBUG_T !== null) {
+    for (let t = 0; t < DEBUG_T; t += 16) if (step(t)) { startIdle(); return; }
+    step(DEBUG_T);
+    return;
+  }
+  let t0 = null;
+  const frame = now => {
+    if (t0 === null) t0 = now;
+    if (step(now - t0)) { startIdle(); return; }
+    raf = requestAnimationFrame(frame);
+  };
+  raf = requestAnimationFrame(frame);
+}
+
+/* ============================================================
+   Receipts: count, impact split, tiles, calendar, recent list
+   ============================================================ */
+const tip = $('#tip');
+function showTip(target, strong, rest) {
+  tip.querySelector('b').textContent = strong;
+  tip.querySelector('span').textContent = rest;
+  tip.classList.add('on');
+  const r = target.getBoundingClientRect(), tw = tip.offsetWidth, th = tip.offsetHeight;
+  let x = r.left + r.width / 2 - tw / 2, y = r.top - th - 10;
+  if (y < 8) y = r.bottom + 10;
+  x = clamp(x, 8, window.innerWidth - tw - 8);
+  tip.style.left = x + 'px'; tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('on'); }
+function bindTip(el, strong, rest) {
+  el.addEventListener('pointerenter', () => showTip(el, strong, rest));
+  el.addEventListener('pointerleave', hideTip);
+  el.addEventListener('focus', () => showTip(el, strong, rest));
+  el.addEventListener('blur', hideTip);
+}
+
+function renderReceipts() {
+  $('#r-total').textContent = D.total;
+  const everyH = Math.round(365 * 24 / D.total);
+  const lede = $('#r-lede');
+  lede.textContent = '';
+  const b1 = document.createElement('b'); b1.textContent = `one every ${everyH} hours`;
+  const b2 = document.createElement('b'); b2.textContent = `${D.hoursOpen} hours`;
+  lede.append('That’s ', b1, ' on average. Incidents were open for ', b2, ` in total, ${D.pctYearOpen}% of the year.`);
+
+  // per year
+  const years = Object.keys(D.yearly).sort();
+  const lastY = years[years.length - 1], maxY = Math.max(...years.map(y => D.yearly[y]));
+  const asOf = parseISO(D.asOf);
+  $('#yr-note').textContent = `${lastY} to ${asOf.getUTCDate()} ${MON[asOf.getUTCMonth()]}`;
+  const plot = $('#yr-plot');
+  plot.setAttribute('role', 'img');
+  plot.setAttribute('aria-label', 'Incidents per year: ' + years.map(y => `${y}: ${D.yearly[y]}`).join(', ') + '.');
+  years.forEach((y, k) => {
+    const n = D.yearly[y], col = document.createElement('div');
+    col.className = 'yr' + (y === lastY ? ' hot' : '');
+    col.tabIndex = 0;
+    const bar = document.createElement('i');
+    bar.style.height = Math.max(3, n / maxY * 100) + '%';
+    if (k === 0 || y === lastY) { const lab = document.createElement('b'); lab.textContent = n; bar.append(lab); }
+    const yl = document.createElement('span'); yl.textContent = '’' + y.slice(2);
+    col.append(bar, yl);
+    bindTip(col, plural(n, 'incident', 'incidents'), y === lastY ? `${y}, so far` : y);
+    plot.append(col);
+  });
+
+  // impact split, severity order
+  const order = ['critical', 'major', 'minor', 'none'].filter(k => D.byImpact[k]);
+  const textOn = { critical: '#fff', major: '#fff', minor: '#231b3d', none: '#231b3d' };
+  const seg = $('#seg'), legend = $('#seg-legend'), tb = $('#seg-table tbody');
+  seg.setAttribute('role', 'img');
+  seg.setAttribute('aria-label', 'Incidents by impact: ' + order.map(k => `${IMPACT_LABEL[k].toLowerCase()} ${D.byImpact[k]}`).join(', ') + '.');
+  order.forEach(k => {
+    const n = D.byImpact[k], s = document.createElement('div');
+    s.className = 'sg'; s.style.flex = n; s.style.background = IMPACT_VAR[k]; s.style.color = textOn[k]; s.tabIndex = 0;
+    const lab = document.createElement('span'); lab.textContent = n; s.append(lab);
+    bindTip(s, plural(n, 'incident', 'incidents'), `${IMPACT_LABEL[k]} · ${Math.round(n / D.total * 100)}% of ${D.total}`);
+    seg.append(s);
+    const li = document.createElement('li'), sw = document.createElement('i');
+    sw.style.background = IMPACT_VAR[k]; li.append(sw, IMPACT_LABEL[k]); legend.append(li);
+    const tr = document.createElement('tr'); [IMPACT_LABEL[k], n].forEach(c => { const td = document.createElement('td'); td.textContent = c; tr.append(td); }); tb.append(tr);
+  });
+  fitSegLabels();
+
+  // tiles (all real numbers)
+  const wk = Object.keys(D.weekdayChance);
+  const worstWd = wk.reduce((a, b) => D.weekdayChance[b] > D.weekdayChance[a] ? b : a);
+  const bestWd = wk.reduce((a, b) => D.weekdayChance[b] < D.weekdayChance[a] ? b : a);
+  const share = D.incidentDays / 365;
+  const tiles = [
+    [D.incidentDays, 'days with an incident', share > 0.45 && share < 0.56 ? 'About every other day.' : `${Math.round(share * 100)}% of the year.`],
+    [`${D.medianMinutes} min`, 'median incident', 'Long enough to cancel a demo.'],
+    [plural(D.longestCalmDays, 'day', 'days'), 'longest calm streak', 'Otto’s personal best.'],
+    [`${pctOf(worstWd)}%`, `of ${WDL[worstWd]}s had an incident`, `The worst weekday. ${WDL[bestWd]}s: ${pctOf(bestWd)}%.`],
+  ];
+  const tw = $('#tiles');
+  for (const [v, l, s] of tiles) {
+    const d = document.createElement('div'); d.className = 'card tile';
+    [['v', v], ['l', l], ['s', s]].forEach(([c, t]) => { const e = document.createElement('span'); e.className = c; e.textContent = t; d.append(e); });
+    tw.append(d);
+  }
+
+  renderCalendar();
+  renderTableView();
+  renderRecent();
+}
+
+function fitSegLabels() {
+  for (const s of $$('#seg .sg')) {
+    const lab = s.querySelector('span');
+    lab.hidden = false;
+    if (lab.scrollWidth + 14 > s.clientWidth) lab.hidden = true;
+  }
+}
+
+/* ---------- calendar ---------- */
+const CAL = D.calendar.map(([iso, n, worst], i) => ({ i, iso, n, worst, d: parseISO(iso) }));
+const firstRow = (CAL[0].d.getUTCDay() + 6) % 7;
+const weekOf = i => Math.floor((i + firstRow) / 7);
+const rowOf = i => (i + firstRow) % 7;
+const nWeeks = weekOf(CAL.length - 1) + 1;
+const worstIdx = CAL.reduce((m, c) => c.n > CAL[m].n ? c.i : m, 0);
+let calCur = CAL.length - 1;
+
+function cellTip(c) {
+  return [c.n ? plural(c.n, 'incident', 'incidents') : 'No incidents', fmtDayY(c.d) + (c.n ? ` · worst: ${IMPACT_LABEL[c.worst].toLowerCase()}` : '')];
+}
+
+function renderCalendar() {
+  const body = $('#cal-body');
+  body.textContent = '';
+  const avail = body.clientWidth;
+  const blocks = avail < 640 ? 2 : 1;
+  const perBlock = Math.ceil(nWeeks / blocks);
+  const lab = avail < 640 ? 24 : 30;
+  const pitch = Math.min(22, Math.floor((avail - lab - 8) / perBlock));
+  const gap = pitch >= 16 ? 4 : pitch >= 11 ? 3 : 2, cell = pitch - gap;
+  body.style.setProperty('--cell', cell + 'px');
+  body.style.setProperty('--gap', gap + 'px');
+  body.style.setProperty('--lab', lab + 'px');
+  for (let b = 0; b < blocks; b++) {
+    const w0 = b * perBlock, w1 = Math.min(nWeeks, w0 + perBlock);
+    const block = document.createElement('div'); block.className = 'cal-block';
+    const months = document.createElement('div'); months.className = 'cal-months';
+    const days = document.createElement('div'); days.className = 'cal-days';
+    ['Mon', '', 'Wed', '', 'Fri', '', ''].forEach(t => { const s = document.createElement('span'); s.textContent = t; days.append(s); });
+    const grid = document.createElement('div'); grid.className = 'cal-grid';
+    let lastLabelW = -9;
+    for (const c of CAL) {
+      const w = weekOf(c.i);
+      if (w < w0 || w >= w1) continue;
+      const el = document.createElement('i');
+      el.className = 'c'; el.dataset.i = c.i; el.dataset.n = Math.min(4, c.n);
+      el.style.gridColumn = (w - w0 + 1); el.style.gridRow = rowOf(c.i) + 1;
+      if (c.i === worstIdx) el.classList.add('worst');
+      if (c.i === CAL.length - 1) el.classList.add('today');
+      grid.append(el);
+      if (c.d.getUTCDate() === 1 || c.i === 0) {
+        const col = w - w0;
+        if (col - lastLabelW >= 3) {
+          const s = document.createElement('span');
+          s.textContent = MON[c.d.getUTCMonth()];
+          s.style.left = (col * pitch) + 'px';
+          months.append(s);
+          lastLabelW = col;
+        }
+      }
+    }
+    block.append(document.createElement('span'), months, days, grid);
+    body.append(block);
+  }
+  const notes = $('#cal-notes');
+  notes.textContent = '';
+  const w = CAL[worstIdx], tday = CAL[CAL.length - 1];
+  const li1 = document.createElement('li'), r1 = document.createElement('i'), b1 = document.createElement('b');
+  r1.className = 'ring'; b1.textContent = `Worst day: ${fmtDayY(w.d)}`;
+  const t1 = document.createElement('span'); t1.append(b1, `, ${plural(w.n, 'incident', 'incidents')}`); li1.append(r1, t1);
+  const li2 = document.createElement('li'), r2 = document.createElement('i'), b2 = document.createElement('b');
+  r2.className = 'ring t'; b2.textContent = `Latest day: ${fmtDay(tday.d)}`;
+  const t2 = document.createElement('span'); t2.append(b2, `, ${tday.n ? plural(tday.n, 'incident', 'incidents') + ' so far' : 'no incidents so far'}`); li2.append(r2, t2);
+  notes.append(li1, li2);
+}
+
+function cellEl(i) { return $(`#cal-body .c[data-i="${i}"]`); }
+function focusCell(i) {
+  $$('#cal-body .c.cur').forEach(e => e.classList.remove('cur'));
+  const el = cellEl(i); if (!el) return;
+  el.classList.add('cur');
+  const [a, b] = cellTip(CAL[i]);
+  showTip(el, a, b);
+  $('#cal-live').textContent = `${a}, ${b}`;
+}
+function bindCalendar() {
+  const body = $('#cal-body');
+  body.addEventListener('pointerover', e => {
+    const el = e.target.closest('.c'); if (!el) return;
+    const [a, b] = cellTip(CAL[+el.dataset.i]); showTip(el, a, b);
+  });
+  body.addEventListener('pointerleave', () => { if (document.activeElement !== body) hideTip(); });
+  body.addEventListener('focus', () => focusCell(calCur));
+  body.addEventListener('blur', () => { hideTip(); $$('#cal-body .c.cur').forEach(e => e.classList.remove('cur')); });
+  body.addEventListener('keydown', e => {
+    const step = { ArrowUp: -1, ArrowDown: 1, ArrowLeft: -7, ArrowRight: 7, Home: -9999, End: 9999 }[e.key];
+    if (step === undefined) { if (e.key === 'Escape') hideTip(); return; }
+    e.preventDefault();
+    calCur = clamp(calCur + step, 0, CAL.length - 1);
+    focusCell(calCur);
+  });
+}
+
+function renderTableView() {
+  const tb = $('#tv-body');
+  for (const c of CAL.slice().reverse()) {
+    if (!c.n) continue;
+    const tr = document.createElement('tr');
+    [fmtDayY(c.d), c.n, IMPACT_LABEL[c.worst]].forEach(v => { const td = document.createElement('td'); td.textContent = v; tr.append(td); });
+    tb.append(tr);
+  }
+}
+
+/* ---------- recent incidents ---------- */
+function minutesBetween(a, b) {
+  const [h1, m1] = a.split(':').map(Number), [h2, m2] = b.split(':').map(Number);
+  let m = (h2 * 60 + m2) - (h1 * 60 + m1);
+  if (m < 0) m += 1440;
+  return m;
+}
+const fmtDur = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+
+function renderRecent() {
+  const list = $('#inc-list'), SHOW = 10;
+  D.recent.forEach((r, k) => {
+    const li = document.createElement('li');
+    if (k >= SHOW) li.className = 'more-row';
+    const a = document.createElement('a');
+    a.className = 'inc'; a.href = r.url; a.target = '_blank'; a.rel = 'noopener';
+    const imp = document.createElement('span'); imp.className = 'inc-imp';
+    const sw = document.createElement('i'); sw.style.background = IMPACT_VAR[r.impact];
+    imp.append(sw, IMPACT_LABEL[r.impact]);
+    const name = document.createElement('span'); name.className = 'inc-name'; name.textContent = r.name;
+    const meta = document.createElement('span'); meta.className = 'inc-meta';
+    const date = document.createElement('span'); date.className = 'inc-date'; date.textContent = fmtDay(parseISO(r.date));
+    const time = document.createElement('span'); time.className = 'inc-time'; time.textContent = r.end ? `${r.start}–${r.end}` : `${r.start}–now`;
+    const dur = document.createElement('span'); dur.className = 'inc-dur';
+    if (r.end) dur.textContent = fmtDur(minutesBetween(r.start, r.end));
+    else { const o = document.createElement('span'); o.className = 'ongoing'; o.textContent = 'Ongoing'; dur.append(o); }
+    meta.append(imp, date, time, dur);
+    const go = document.createElementNS(SVGNS, 'svg');
+    go.setAttribute('viewBox', '0 0 18 18'); go.setAttribute('class', 'inc-go'); go.setAttribute('aria-hidden', 'true');
+    go.innerHTML = '<path d="M5 4h9v9M14 4 4 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
+    a.setAttribute('aria-label', `${r.name}. ${IMPACT_LABEL[r.impact]} impact, ${fmtDay(parseISO(r.date))}, ${r.end ? `${r.start} to ${r.end} UTC` : `started ${r.start} UTC, ongoing`}. Opens githubstatus.com.`);
+    a.append(name, meta, go);
+    li.append(a);
+    list.append(li);
+  });
+  const more = $('#more'), extra = D.recent.length - SHOW;
+  if (extra <= 0) { more.parentElement.hidden = true; return; }
+  more.textContent = `Show ${extra} more`;
+  more.addEventListener('click', () => {
+    const all = list.classList.toggle('all');
+    more.textContent = all ? 'Show fewer' : `Show ${extra} more`;
+  });
+}
+
+/* ============================================================
+   Faces gallery (?faces=1)
+   ============================================================ */
+const STATE_ROWS = [['0', 'zen'], ['1', 'side'], ['2', 'nervous'], ['3', 'panic'], ['4', 'doom'], ['wobbly', 'wobbly'], ['down', 'down']];
+const metaOf = (k, take) => withTake(SPECIAL[k] || BANDS.find(b => b.id === k), take);
+
+function renderFaces() {
+  document.body.classList.add('faces-mode');
+  const grid = $('#faces-grid');
+  if (takeKey !== 'a') $('#faces-title').textContent = `Otto’s faces, take ${takeKey}`;
+  STATE_ROWS.forEach(([, k]) => {
+    const meta = metaOf(k, takeKey);
+    const fig = document.createElement('figure');
+    fig.className = 'card face-card';
+    fig.style.setProperty('--band', meta.color);
+    fig.style.setProperty('--band-ink', meta.ink || '#231b3d');
+    const stage = document.createElement('div'); stage.className = 'stage';
+    const disc = document.createElement('div'); disc.className = 'disc';
+    const host = document.createElement('div'); host.className = 'otto-host';
+    stage.append(disc, host);
+    const cap = document.createElement('figcaption');
+    const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = `${meta.name} · ${meta.range}`;
+    const h = document.createElement('b'); h.textContent = meta.head;
+    const s = document.createElement('span'); s.className = 's'; s.textContent = meta.sub;
+    cap.append(chip, h, s);
+    fig.append(stage, cap);
+    grid.append(fig);
+    const o = createOtto(host);
+    o.setLook(meta.look);
+    renderRest(o);
+  });
+  const key = document.createElement('div');
+  key.className = 'card face-key';
+  const h = document.createElement('h2'); h.textContent = 'How Otto picks a face';
+  const ul = document.createElement('ul');
+  const rows = BANDS.map(b => [b.color, b.range, b.name])
+    .concat([[SPECIAL.wobbly.color, 'Wobbly', 'a minor incident is open'], [SPECIAL.down.color, 'Down', 'a major or critical incident is open']]);
+  for (const [c, a, b] of rows) {
+    const li = document.createElement('li'), dot = document.createElement('i'), strong = document.createElement('b');
+    dot.style.background = c; strong.textContent = a; li.append(dot, strong, b); ul.append(li);
+  }
+  const note = document.createElement('p');
+  note.textContent = `The score is the share of past ${WDL[todayKey]}s with at least one incident: ${realScore}% today.`;
+  key.append(h, ul, note);
+  grid.append(key);
+}
+
+/* ============================================================
+   Takes sheet (?sheet=1): one row per state, takes a, b, c
+   ============================================================ */
+function renderSheet() {
+  document.body.classList.add('sheet-mode');
+  const grid = $('#sheet-grid'), realBand = bandOf(realScore);
+  ['', 'Take a · current', 'Take b', 'Take c'].forEach(t => {
+    const s = document.createElement('span'); s.className = 'sheet-col'; s.textContent = t; grid.append(s);
+  });
+  STATE_ROWS.forEach(([key, k], row) => {
+    const base = metaOf(k, 'a');
+    const lab = document.createElement('div'); lab.className = 'sheet-label';
+    const dot = document.createElement('i'); dot.style.background = base.color;
+    const b = document.createElement('b'), s = document.createElement('span');
+    if (row < 5) { b.textContent = base.range; s.textContent = `${base.name} band`; }
+    else { b.textContent = base.name; s.textContent = k === 'down' ? 'A major incident is open' : 'A minor incident is open'; }
+    lab.append(dot, b, s);
+    if (row === realBand) { const em = document.createElement('em'); em.textContent = 'Today'; lab.append(em); }
+    grid.append(lab);
+    for (const tk of ['a', 'b', 'c']) {
+      const m = metaOf(k, tk);
+      const card = document.createElement('a');
+      card.className = 'card take-card';
+      card.href = `?state=${key}&take=${tk}`;
+      card.style.setProperty('--band', m.color);
+      card.style.setProperty('--band-ink', m.ink || '#231b3d');
+      card.setAttribute('aria-label', `${base.name}, take ${tk}: ${m.name}. ${m.head}`);
+      const tag = document.createElement('span'); tag.className = 'take-tag'; tag.textContent = tk; tag.setAttribute('aria-hidden', 'true');
+      const stage = document.createElement('div'); stage.className = 'stage';
+      const disc = document.createElement('div'); disc.className = 'disc';
+      const host = document.createElement('div'); host.className = 'otto-host';
+      stage.append(disc, host);
+      const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = `${m.name} · ${m.range}`;
+      const h = document.createElement('b'); h.textContent = m.head;
+      const sub = document.createElement('span'); sub.className = 's'; sub.textContent = m.sub;
+      card.append(tag, stage, chip, h, sub);
+      grid.append(card);
+      const o = createOtto(host);
+      o.setLook(m.look);
+      renderRest(o);
+    }
+  });
+}
+
+/* ============================================================
+   Mockup controls (not part of the design)
+   ============================================================ */
+let stateKey = params.get('state') || 'today';
+if (!/^([0-4]|down|wobbly|live|today)$/.test(stateKey)) stateKey = 'today';
+let takeKey = params.get('take') || 'a';
+if (!/^[abc]$/.test(takeKey)) takeKey = 'a';
+
+function syncBar() {
+  $$('#mb-btns button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.state === stateKey)));
+  $$('#mb-takes button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.take === takeKey)));
+  $('#mb-static').checked = STATIC;
+  const p = new URLSearchParams();
+  if (stateKey !== 'today') p.set('state', stateKey);
+  if (takeKey !== 'a') p.set('take', takeKey);
+  if (STATIC) p.set('static', '1');
+  const qs = p.toString();
+  history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  $('#mb-faces').href = '?faces=1' + (takeKey !== 'a' ? '&take=' + takeKey : '');
+}
+function bindBar() {
+  $('#mb-toggle').addEventListener('click', () => {
+    const open = $('#mockbar').classList.toggle('open');
+    $('#mb-toggle').setAttribute('aria-expanded', String(open));
+  });
+  if (FACES_MODE || SHEET_MODE) {
+    $('#mb-btns').hidden = true; $('.mb-static').hidden = true;
+    $('.mb-panel .mb-label').textContent = SHEET_MODE ? 'Mockup: compare takes' : 'Mockup: preview state';
+    if (SHEET_MODE) { $('#mb-takes').hidden = true; $('#mb-faces').hidden = true; }
+    else {
+      $$('#mb-takes button').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.take === takeKey));
+        b.addEventListener('click', () => { location.search = '?faces=1' + (b.dataset.take !== 'a' ? '&take=' + b.dataset.take : ''); });
+      });
+      $('#mb-faces').hidden = true;
+    }
+    const back = $('#mb-sheet'); back.textContent = 'Back to the page'; back.href = './';
+    return;
+  }
+  $$('#mb-btns button').forEach(b => b.addEventListener('click', () => {
+    stateKey = b.dataset.state; respins = 0; H.quip.textContent = '';
+    syncBar();
+    spin(buildView(stateKey, takeKey), false);
+  }));
+  $$('#mb-takes button').forEach(b => b.addEventListener('click', () => {
+    takeKey = b.dataset.take; respins = 0; H.quip.textContent = '';
+    syncBar();
+    spin(buildView(stateKey, takeKey), false);
+  }));
+  $('#mb-static').addEventListener('change', e => {
+    STATIC = e.target.checked;
+    document.documentElement.classList.toggle('static-mode', STATIC);
+    syncBar();
+    spin(buildView(stateKey, takeKey), false);
+  });
+  syncBar();
+}
+
+/* ============================================================
+   Boot
+   ============================================================ */
+const asOf = parseISO(D.asOf);
+$('#foot-note').textContent = `Otto is an original octopus. Data snapshot: ${asOf.getUTCDate()} ${MONL[asOf.getUTCMonth()]} ${asOf.getUTCFullYear()}. Times in UTC.`;
+bindBar();
+if (SHEET_MODE) { renderSheet(); return; }
+if (FACES_MODE) { renderFaces(); return; }
+
+otto = createOtto($('#otto-host'));
+const doSpin = () => { if (H.spin.disabled) return; respins += 1; spin(view || buildView(stateKey, takeKey), true); };
+H.spin.addEventListener('click', doSpin);
+H.spinM.addEventListener('click', doSpin);
+H.stage.addEventListener('click', doSpin);
+H.share.addEventListener('click', async () => {
+  const url = location.origin && location.origin !== 'null' ? location.origin + location.pathname : location.href.split('?')[0];
+  const text = view.id === 'down' ? 'Otto says GitHub is down right now.' : `Otto says there’s a ${view.score}% chance GitHub breaks today.`;
+  try {
+    if (navigator.share) { await navigator.share({ text, url }); return; }
+    await navigator.clipboard.writeText(`${text} ${url}`);
+    H.shareLabel.textContent = 'Copied to clipboard';
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    H.shareLabel.textContent = 'Copy didn’t work here';
+  }
+  setTimeout(() => { H.shareLabel.textContent = 'Share the forecast'; }, 2200);
+});
+
+renderReceipts();
+bindCalendar();
+let calW = $('#cal-body').clientWidth;
+new ResizeObserver(() => {
+  const w = $('#cal-body').clientWidth;
+  if (Math.abs(w - calW) > 1) { calW = w; requestAnimationFrame(renderCalendar); }
+}).observe($('#cal-body'));
+new ResizeObserver(() => requestAnimationFrame(fitSegLabels)).observe($('#seg'));
+
+const first = buildView(stateKey, takeKey);
+if (STATIC) showStatic(first);
+else { H.root.classList.add('is-spinning'); setTimeout(() => spin(first, false), 280); }
+})();
+</script>
+</body>
+</html>

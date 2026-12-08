@@ -1,0 +1,40 @@
+{
+  "start_time": "2026-10-01T00:00:00Z",
+  "months": [
+    {
+      "name": "December",
+      "year": 2026,
+      "incidents": [
+        {
+          "code": "121bhnw0ptrb",
+          "name": "Incident with Webhooks and Actions",
+          "impact": "critical",
+          "timestamp": "Dec <var data-var='date'>2</var>, <var data-var='time'>16:26</var> UTC"
+        },
+        {
+          "code": "4vb3myg6142y",
+          "name": "Disruption with some GitHub services",
+          "impact": "minor",
+          "timestamp": "Dec <var data-var='date'>2</var>, <var data-var='time'>12:37</var> - <var data-var='time'>12:53</var> UTC"
+        }
+      ]
+    },
+    {
+      "name": "November",
+      "year": 2026,
+      "incidents": []
+    },
+    {
+      "name": "October",
+      "year": 2026,
+      "incidents": [
+        {
+          "code": "2kxnqcxcrr7f",
+          "name": "Disruption with some GitHub services",
+          "impact": "major",
+          "timestamp": "Oct <var data-var='date'>5</var>, <var data-var='time'>23:47</var> - Oct <var data-var='date'>6</var>, <var data-var='time'>01:32</var> UTC"
+        }
+      ]
+    }
+  ]
+}

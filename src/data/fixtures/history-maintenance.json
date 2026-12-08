@@ -1,0 +1,27 @@
+{
+  "start_time": "2025-04-01T00:00:00Z",
+  "months": [
+    {
+      "name": "June",
+      "year": 2025,
+      "incidents": []
+    },
+    {
+      "name": "May",
+      "year": 2025,
+      "incidents": [
+        {
+          "code": "nwjwwhj118sf",
+          "name": "[Scheduled] Codespaces Scheduled Maintenance",
+          "impact": "maintenance",
+          "timestamp": "May <var data-var='date'>29</var>, <var data-var='time'>21:30</var> - May <var data-var='date'>31</var>, <var data-var='time'>04:30</var> UTC"
+        }
+      ]
+    },
+    {
+      "name": "April",
+      "year": 2025,
+      "incidents": []
+    }
+  ]
+}
