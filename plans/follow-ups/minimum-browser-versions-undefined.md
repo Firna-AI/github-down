@@ -1,0 +1,50 @@
+# Minimum browser versions are undefined
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** Yes.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 1, finding 9.
+- **Location:** `src/ui/otto/curves.ts:127`, the `toReversed` call in `tentacleShape`. `src/ui/otto/splat-shapes.ts:98`, the `toSorted` call in `splatArms`. `src/model/statistics.ts`, the `toSorted` call in `openHours`. `tsconfig.json:4`, the `lib` setting. `package.json:25`, the Vite version. `README.md:29`, the developer requirements. `docs/spec.md`, which has no browser list.
+- **Reason:** No doc or decision names the browsers that the page must support, and a choice adds a requirement that only the user can set.
+
+- **Terms:**
+  - **Vite default targets:** the browsers that Vite 8.4.2 builds for when no `build.target` is set. They are Chrome 111, Edge 111, Firefox 114, Safari 16.4, and Safari on iOS 16.4.
+  - **`toSorted` and `toReversed`:** array methods from ECMAScript 2023. They return a sorted or a reversed copy and do not change the array.
+  - **tsconfig `lib`:** the setting in `tsconfig.json` that lists the built-in APIs that the typecheck accepts.
+  - **No-history state:** the page state when no history loads. Otto shows the neutral face, and the page says that it cannot reach githubstatus.com.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. Vite builds it from strict TypeScript.
+  - `README.md` gives the developer requirement "You need Node 24 and npm." No doc gives the browsers that the page must support.
+  - The repository has no `vite.config.ts`, so `npm run build` uses the Vite default targets. Vite rewrites new syntax for these targets, but it does not add missing built-in methods.
+  - `tsconfig.json` sets `"lib": ["ES2023", "DOM"]`, so the typecheck accepts ES2023 methods.
+  - The source has three such calls: two `toSorted` and one `toReversed`. **Location** names the function of each call.
+  - The MDN compatibility data gives the first versions of both methods: Chrome 110, Edge 110, Firefox 115, and Safari 16, also on iOS. So Firefox 114 is the only Vite default target without them.
+  - Firefox updates itself, and no extended support release of Firefox has version 114. So few visitors run Firefox 114.
+  - `npx tsc --noEmit -p tsconfig.json --lib ES2022,DOM` reports errors only at these three calls. Run it again before the fix, because a later change can add or remove a call.
+  - At page start, `createPage` calls `createHero` at `src/ui/page.ts:24`, before it adds any content at line 26. `createHero` calls `createOtto`, and `createOtto` calls `render` at `src/ui/otto/otto.ts:132`.
+  - `render` calls `renderTentacles`, which calls `drawTentacle`. `drawTentacle` calls `tentacleShape` at `src/ui/otto/tentacles.ts:41`, and `tentacleShape` calls `toReversed`.
+  - `siteModel` in `src/main.ts` catches an error from `buildSiteModel` and shows the no-history state.
+  - Mozilla's archive at `https://archive.mozilla.org/pub/firefox/releases/` holds old Firefox builds, such as `114.0/linux-x86_64/`. Old Chrome, Edge, and Safari builds are harder to get. A cloud browser service is one way, and it needs the user's account.
+- **Problem:** Firefox 114 is a Vite default target, but it lacks both methods. In Firefox 114, the `toReversed` call throws at page start, before `createPage` adds any content, so the page is blank. With only that call fixed, the `toSorted` call in `openHours` throws while the model builds, and the page wrongly shows the no-history state. A second independent review of commit `0bd99bb` found the same problem on 2026-12-08, and it recommended `slice().sort()` in place of `toSorted`. In its probe with no `toSorted` in the runtime, the model threw `TypeError: incidents.toSorted is not a function` on valid feed data.
+- **Screenshot:** None, because the review that found the problem was read-only and took no picture. The state needs Firefox 114 and working feeds. The page then shows no content.
+- **Impact if no action:** A visitor on Firefox 114 sees a blank page. With no documented range, nothing stops the next new method from breaking more browsers.
+- **Root question:** Which browsers must show the forecast, and what keeps the code and the build inside that range?
+- **Options:**
+  - **A.** Document Firefox 115 and the other minimum versions that the current code supports, and check the page in them. Firefox 114 then stays blank, outside the range. Effort: Medium.
+  - **B.** Support the Vite default targets. Replace the three calls with compatible code, such as `[...items].sort(compare)` and `[...items].reverse()`. Document the versions, and check the page in Firefox 114. Effort: Medium.
+  - **C.** Choose an older browser range, and add a compatibility build. It adds build work and check work. Effort: Large.
+  - **D.** Do B, and keep later code inside the range. Effort: Medium.
+    - Write the browser list in `docs/spec.md`.
+    - Add `vite.config.ts` with that list as `build.target`, for example `["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"]`.
+    - Set the tsconfig `lib` to `["ES2022", "DOM"]`, so that the typecheck rejects the next ECMAScript method newer than ES2022.
+    - The DOM library of TypeScript still declares browser APIs that are newer than the range, such as `showPopover`. So the guard does not catch those APIs.
+    - The `lib` and `build.target` settings are a new build check, so they need the user's approval.
+  - **E.** Show a static fallback text in `index.html` until `createPage` returns. It replaces the blank page with a text, and the three calls stay. `createPage` adds its content to `document.body` and removes nothing, so E also changes `src/main.ts` or `createPage` to remove the text. Effort: Medium.
+- **Left out:** A higher syntax target alone. Vite does not add missing methods, and visitors still get no clear support requirement.
+- **Wider fix:** D. The documented range, the build target, and the typecheck then agree, so a new ECMAScript method newer than ES2022 fails the typecheck. A new DOM API still needs a check against the range in review.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/screen-reader-output-lacks-rendered-test.md`: option E only. A static text in `index.html` would need the DOM test level of that item.
+  - `plans/follow-ups/reduced-motion-change-leaves-otto-moving.md`: option E only. E changes the startup block in `src/main.ts`, where that item reads the motion preference today.
+  - `plans/follow-ups/share-skips-available-clipboard.md`: weak, with no wait. Its fix uses `navigator.canShare`, which each Vite default target with `navigator.share` has.
+- **Recommendation:** D. It fixes the blank page with a small code change, and its guard catches later ECMAScript methods outside the range. The first recommendation was B. If the user prefers Firefox 115 as the minimum, use A with the guard of D, set to that range.
+- **Action:** ask the user, because D adds a browser requirement that no recorded decision covers, and its guard is a new build check.

@@ -1,0 +1,78 @@
+# History claims an unconfirmed incident is ongoing
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Needs decision.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 2, finding 16.
+- **Location:** `src/model/incidents.ts`, the record `ReconciledIncident` and the function `reconcileIncidents`. `src/model/latest.ts`, the functions `latestIncidents` and `latestRow`. `src/model/history.ts`, the function `buildHistory`. `src/model/statistics.ts`, the function `openHours`. `src/ui/history/latest.ts:13`, the check in `incidentRow` that picks the red `Ongoing` pill. `src/ui/styles/latest.css:46`, the column widths of a row. `src/ui/history/count.ts:11`, the bold hours in `createCount`. `src/model/history-open.test.ts` and `src/model/history.test.ts`, the model tests. `docs/spec.md:113`, section "Live state". `docs/spec.md:175`, section "Count". `docs/spec.md:234`, section "Latest incidents".
+- **Reason:** `docs/spec.md` has no rule for a history row with no end that the unresolved feed omits, and the fix adds new row copy.
+
+- **Terms:**
+  - **History:** the incident rows that the page counts, from `history.json?page=1` to `?page=5`, or from the fallback `api/v2/incidents.json` when those pages fail.
+  - **Unresolved feed:** the feed `api/v2/incidents/unresolved.json`, which lists the incidents that githubstatus.com has not resolved.
+  - **Merged record:** a `ReconciledIncident` in `src/model/incidents.ts`, one incident after `reconcileIncidents` joins the history and the unresolved feed by incident code.
+  - **Live state:** the face that Otto lands on, DOWN or Wobbly for an open incident, otherwise the band of today's score, such as Panic.
+  - **Reference time:** the visitor's UTC time when the page starts loading, which the model gets as `now`.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. It reads the githubstatus.com feeds in the browser once, when it loads.
+  - Under the heading "Latest incidents", the page lists the 40 latest incidents that it counts, newest first. Each row is one link to the incident on githubstatus.com.
+  - `docs/spec.md`, section "Live state", says: "An open incident is one that githubstatus.com lists as unresolved." The feed table in the section "Data sources" gives the unresolved feed the use "The open incidents for the live state and the history".
+  - The section "Count" says: "When both feeds list an incident, the unresolved feed supplies its name, impact, and open state."
+  - The same section gives the line "Incidents were open for H hours in total, P% of the year." For H, it says: "An incident is open from its start to its resolution, or to now."
+  - The section "Latest incidents" says: "An open incident shows "now" as its end and "Ongoing" as its duration." It also says: "The link name includes all the row details, including the duration."
+  - No section says what a row shows when the history gives no end and the unresolved feed does not list the incident.
+  - `docs/spec.md`, section "The mockup and the page", says: "This doc holds the rules, and the copy of the states that the mockup does not show."
+  - In the history feed, an incident with no end has only a start, as in `Dec <var data-var='date'>2</var>, <var data-var='time'>16:26</var> UTC`. `parseHistoryPage` in `src/data/history.ts` then gives `resolvedAt: null`. The fallback gives the same for `"resolved_at": null`.
+  - `buildSiteModel` in `src/model/index.ts` calls `reconcileIncidents` once. It gives the merged records to both the history and the forecast.
+  - `reconcileIncidents` gives each incident that the unresolved feed lists `resolvedAt: null` and `listedAsUnresolved: true`. Each other incident gets `listedAsUnresolved: false`. When the unresolved feed fails, no incident gets `true`.
+  - `buildForecast` in `src/model/forecast.ts` takes DOWN and Wobbly only from `listedAsUnresolved`. When the unresolved feed fails, it shows the band and adds "Otto can’t see open incidents right now. Check githubstatus.com."
+  - `buildHistory` in `src/model/history.ts` writes the line of the total open hours as `timingText`. It gives the merged records that it counts to `latestIncidents`.
+  - `createCount` in `src/ui/history/count.ts` shows that line and puts "H hours" in bold.
+  - `latestIncidents` in `src/model/latest.ts` takes plain `Incident` values, and `latestRow` reads only `resolvedAt`. For `null`, a row that starts at 16:26 gets `16:26–now`, `Ongoing`, and the spoken parts `started 16:26 UTC, ongoing`.
+  - `incidentRow` in `src/ui/history/latest.ts` shows the duration of a row with `resolvedAt: null` as a red pill. The pill is the class `.ongoing` in `src/ui/styles/latest.css`.
+  - The row grid at `src/ui/styles/latest.css:46` gives the duration column 104 px. Above a page width of 880 px, the duration text does not wrap, at 15 px.
+  - `renderRecent` in the approved mockup, `docs/mockups/outage-otto/index.html:2155`, has the same texts. The mockup has no row for an unknown end.
+  - `openHours` in `src/model/statistics.ts` counts an incident with `resolvedAt: null` to the reference time. `medianMinutes` in the same file leaves it out.
+  - On 2026-12-08, the three feeds sent `cache-control` with `max-age=10` and an `s-maxage` of 10 or 15 seconds. They also allowed `stale-while-revalidate` for 10 to 30 seconds and `stale-if-error=3600`.
+  - So the two responses of one load can differ in age by up to about a minute, or by up to one hour when githubstatus.com fails.
+  - After an incident ends, a stale history response can still show no end while a fresh unresolved response omits the incident. After an incident starts, a fresh history response can list it while a stale unresolved response omits it.
+  - By these headers, the case needs a load within about a minute of the start or the end of an incident, or a githubstatus.com failure.
+  - Each feed also sends the time of the last change to the status page. This page update stamp is `page_status.page.updated_at` in `history.json`, and `page.updated_at` in the two `api/v2` feeds. The parsers do not read it, and the fixtures under `src/data/fixtures/` leave it out.
+  - `src/model/snapshot.test.ts` loads the five pages under `src/data/fixtures/snapshot/` through `loadGithubStatus` and `statusFetch` at `2026-12-02T19:43:09.690Z`. The second argument of `statusFetch` in `src/data/fixtures/status-fetch.ts` is the body of the unresolved feed.
+  - In those pages, `history-p1.json` lists `Incident with Webhooks and Actions`, code `121bhnw0ptrb`, impact critical, with only the start `Dec 2, 16:26 UTC`.
+  - The tests in `src/model/history-open.test.ts` cover incidents that the unresolved feed lists. No test covers a history row with no end that a loaded unresolved feed omits.
+  - The test "merges intervals across UTC days and uses only resolved incidents for the median" in `src/model/history.test.ts` has an unavailable unresolved feed. It expects `05:00–now` and `Ongoing` for its row `c`, which has no end.
+- **Problem:** A Vitest probe built the model as `src/model/snapshot.test.ts` does, with the unresolved body `{ incidents: [] }`, and got the Panic band at 68%. The first row of Latest incidents still showed `16:26–now` and `Ongoing`, and its link name said `started 16:26 UTC, ongoing`. With the reference time 4 hours later on the same day, the total open hours grew from 682 to 686.
+- **Screenshot:** None, because the review that found the problem was read-only and took no picture. The state needs stubbed feeds: the snapshot history pages and an empty unresolved response. Otto then shows the Panic band, and the first row of Latest incidents shows the red `Ongoing` pill.
+- **Impact if no action:** A visitor can see a forecast that names no open incident and, lower on the page, a red `Ongoing` row. While the history has no end, the total open hours also grow on each later load.
+- **Root question:** How should the page show an incident that the history lists with no end while the unresolved feed does not list it, when either response can be the older one?
+- **Options:**
+  - **A.** Show in the row that the history last reported the incident open. Label the total open hours as an estimate while the page counts such an incident. It keeps the current count of time, but the row still suggests an open incident. Effort: Small.
+  - **B.** Keep the incident in the count, and show its end and its duration as unknown. Leave out the total open hours and the percentage while a missing end makes them uncertain. Record the rule in `docs/spec.md`. It changes the count line of the spec and the mockup. Effort: Medium.
+  - **C.** When a history row has no end and the unresolved feed does not list it, read the fallback for a recorded end. Use B when the fallback does not list the incident. It adds a request and a wait to some loads, and the fallback can be stale too. Effort: Medium.
+  - **D.** Read the page update stamps of the history and the unresolved responses, and compare them. When the history response is newer, keep `now` and `Ongoing`. Otherwise, show the row as in F. The live state still follows the unresolved feed. The parsers must read a field that the history feed does not document, and the fixtures must add it. Effort: Medium.
+  - **E.** Do D, and let the newer response decide the open state on the whole page, also the live state. It changes two rules of `docs/spec.md`. They say that only the unresolved feed makes an incident open, and that it supplies the open state when both feeds list an incident. Effort: Medium.
+  - **F.** Give each merged record one of three end states: confirmed open, recorded end, or end not recorded. Change only the row of Latest incidents for the third state. Keep the count, the calendar, the live state, and the total open hours as `docs/spec.md` gives them. It adds row copy that the mockup does not have. The total can still grow until the history records the end. Effort: Small.
+    - Confirmed open: `listedAsUnresolved` is true. The row keeps `now` as its end and the red `Ongoing` pill.
+    - Recorded end: `resolvedAt` is a time. The row keeps the end time and the duration.
+    - End not recorded: `resolvedAt` is `null`, and `listedAsUnresolved` is false. This includes each row with no end when the unresolved feed fails, because then no incident is confirmed open.
+    - In the third state, the row shows the end and the duration as not recorded, in plain text with no red pill. Example copy for the user to approve: the time `16:26`, the duration `Not recorded`, and the spoken part `started 16:26 UTC, end not recorded`.
+    - The duration column is 104 px wide and does not wrap. A longer text, such as `End not recorded`, may not fit. Check the copy at 1440x900 and 390x844.
+    - Store the end state on `ReconciledIncident` as one field with three values, and set it in `reconcileIncidents`. Let `latestIncidents` take merged records, and give the state to `latestRow` and, through `LatestIncident`, to `incidentRow`. Show the red pill only for confirmed open.
+    - Keep `openHours` and `medianMinutes` as they are. The section "Count" already counts an incident with no end to now.
+    - Add the rule and the approved copy to `docs/spec.md`, section "Latest incidents".
+    - Add a test to `src/model/history-open.test.ts` with the snapshot pages and the unresolved body `{ incidents: [] }`. The test reproduces the problem. Check the band forecast, the row parts, and the link name.
+    - Change the expected `05:00–now` and `Ongoing` of row `c` in the test of `src/model/history.test.ts` that the Background names.
+- **Left out:**
+  - Taking DOWN or Wobbly from a history row with no end. It can report an outage after the recovery, and it breaks the rule that only the unresolved feed makes an incident open.
+  - Leaving the incident out until the history records its end. The count then misses a real incident.
+  - Reading the history feed again with cache revalidation. A cache can still return the same stale copy, and the spec says that the page reads the feeds once.
+- **Wider fix:** F. The merged record then carries the end state, so each reader picks one of three cases, not `resolvedAt === null`. No row can then show an unknown end as open. The first wider fix was B.
+- **Previous examples:** Two earlier cases had the two feeds disagree about one incident.
+  - Commit `0bd99bb` counted an incident that the unresolved feed lists and the history lacks. The test "counts an unresolved incident missing from fallback history and lists it as ongoing" in `src/model/history-open.test.ts` covers it.
+  - Commit `a41a432` gave the live state and Latest incidents one start time for each incident, through `reconcileIncidents`.
+- **Related:**
+  - `plans/follow-ups/screen-reader-output-lacks-rendered-test.md`: same code. Its option D renders `createLatestSection` and checks that each link name gives every value of its row. That test can also cover the new row state. Neither item waits for the other.
+  - `plans/follow-ups/history-failure-keeps-otto-spinning.md`: options C, D, and E only. They change the loader or the parsers in `src/data/`, and that item changes `loadGithubStatus` in `src/data/index.ts`. F shares only `docs/spec.md` with that item, in another section.
+  - `plans/follow-ups/minimum-browser-versions-undefined.md`: weak, with no wait. `openHours` in `src/model/statistics.ts` calls `toSorted`, and that item decides whether such calls stay. Do not add a new `toSorted` or `toReversed` call.
+- **Recommendation:** F. Its copy is true whichever response is older, so it needs no stamps and keeps each count and the total. The first recommendation was B.
+- **Action:** ask the user, because F adds a row state and copy that no rule of `docs/spec.md` covers, and the user reviews each new requirement.

@@ -1,0 +1,46 @@
+# Reduced motion changes leave Otto moving
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 1, finding 5.
+- **Location:** `src/main.ts`, the `reducedMotion` constant. `src/ui/hero/hero.ts:30`, the function `createHero`. `src/ui/hero/hero.ts:74`, the function `requestSpin`. `src/ui/hero/state.ts:8`, the function `spinAction`. `src/ui/motion/animator.ts:25`, the function `createAnimator`. `src/ui/motion/animator.ts:64`, the bob in `rest`. `docs/spec.md`, section "Otto and the spin".
+- **Reason:** Only a visitor who changes the preference while the page is open meets the bug, so it is rare.
+
+- **Terms:**
+  - **Reduced motion:** the browser preference `prefers-reduced-motion: reduce`. It asks a page to limit animation.
+  - **Frame loop:** the `requestAnimationFrame` loop in `src/ui/motion/animator.ts`. It draws the spin, the drop of the DOWN face, and the idle bob and sway.
+  - **Pure reducer:** a function that takes the current state and an event and returns the next state, with no side effects.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. Otto, its octopus mascot, spins on load and lands on a face. "Spin again", or a click on Otto, spins him again.
+  - `docs/spec.md`, section "Otto and the spin", says: "With reduced motion, Otto does not spin, bob, or sway."
+  - The same section says that, with reduced motion, Otto shows the neutral face until the data is in. The number shows "--", and the pill says "Checking githubstatus.com…". Then he shows the result face at once, the splat shows flat, and "Spin again" shows the next joke line.
+  - `src/main.ts` reads the preference once at load, with `window.matchMedia("(prefers-reduced-motion: reduce)").matches`. It passes the boolean to `createPage`.
+  - `createHero` and `createAnimator` keep that boolean for the life of the page. `spinAction` in `src/ui/hero/state.ts` uses it to choose between a spin and a joke. `src/ui/hero/state.test.ts` tests `spinAction` in Node.
+  - The stylesheet already reacts to a change. The `prefers-reduced-motion` block in `src/ui/styles/base.css` stops every CSS animation and transition. The frame loop does not react.
+- **Problem:** Nothing listens for a change of the preference. When the visitor turns reduced motion on with the page open, Otto keeps his bob and sway, and "Spin again" still starts a spin. A second independent review of commit `0bd99bb` found the same problem on 2026-12-08. Its page-entry probe turned on reduced motion before the first spin timer, and Otto still spun with a random number.
+- **Screenshot:** None, because the review that found the problem was read-only and took no picture. The state needs a change of the system preference while the forecast is open. After a press of "Spin again", Otto spins, and the pill says "Spinning…".
+- **Impact if no action:** A visitor still sees the motion that they just asked the browser to reduce.
+- **Root question:** How should Otto respond when the visitor changes the motion preference?
+- **Options:**
+  - **A.** Listen for preference changes at startup. Cancel the active motion, and use the new value for later clicks. As written, it can leave the forecast stuck. A cancelled spin never calls `onLand`, and only `land` sets `spinning` back to false. Effort: Medium.
+  - **B.** Give the animator one live preference. Use it for the waiting pose, the landing, the idle motion, and the re-spin. Test a change during a spin. Effort: Medium.
+  - **C.** Change the spec to say that the page reads the preference only at load. It changes a requirement, and these visitors still see the motion. Effort: Small.
+  - **D.** Reload the page when the preference changes. The visitor loses the scroll position and waits for the feeds again. Effort: Small.
+  - **E.** Read the media query again at each motion decision, with no listener. A loop that already runs keeps its motion until it reaches such a decision. Effort: Small.
+  - **F.** Make the preference one input of a hero page state with a pure reducer. Effort: Medium. It is Small on top of an existing hero page state.
+    - The reducer takes four events: data in, spin request, landing, and preference change. It returns the next state and the motion to run.
+    - `createHero` listens for `change` events on the media query and sends them to the reducer.
+    - A change to reduced motion during a spin stops the spin. Otto then shows the result at once when the data is in, or the waiting pose when it is not.
+    - A change back to full motion starts the idle bob and sway.
+    - Test the reducer in Node, as `src/ui/hero/state.test.ts` tests `spinAction`.
+- **Left out:** A stylesheet change alone. The stylesheet already stops the CSS animations, and the frame loop keeps running.
+- **Wider fix:** F. Every motion path then reads one state, and a preference change is one more event of that state.
+- **Previous examples:** The approved mockup also reads the preference once, with no listener, at `docs/mockups/outage-otto/index.html:542`. Its idle loop uses that value at lines 1848 to 1852.
+- **Related:**
+  - `plans/follow-ups/paused-frames-skip-the-splat.md`: same code. Do that item first or in the same branch. A change during the drop sends Otto to `rest`, which must then write the full splat.
+  - `plans/follow-ups/history-failure-keeps-otto-spinning.md`: same code in `src/ui/hero/hero.ts` and `src/ui/motion/animator.ts`. Both items change how the motion stops. Its recommended option adds no page state. A branch that does both items can make the no-history result one more input of the reducer.
+  - `plans/follow-ups/screen-reader-output-lacks-rendered-test.md`: test setup. A test of the hero during a spin needs frame stubs or the DOM test level of that item. The reducer test needs neither.
+  - `plans/follow-ups/minimum-browser-versions-undefined.md`: weak. Its option E shows a static text in `index.html` until `createPage` returns. That option also changes the startup block in `src/main.ts`, where this item reads the preference today.
+  - `plans/follow-ups/share-skips-available-clipboard.md`: weak. Both items name the section "Otto and the spin" of `docs/spec.md`. That item adds a sentence on sharing, which does not conflict with this item.
+- **Recommendation:** F. It covers changes before and after the landing, and its reducer tests in Node like `spinAction`. The first recommendation was B.
+- **Action:** fix after merge, apply F, because this Medium product bug needs a preference change while the page is open, so it is rare.

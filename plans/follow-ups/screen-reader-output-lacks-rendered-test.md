@@ -1,0 +1,47 @@
+# Screen-reader output has no rendered test
+
+- **Severity:** Medium. **Effort:** Medium. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 1, finding 8.
+- **Location:** `src/ui/hero/view.ts:75`, the live region. `src/ui/hero/view.ts:155`, where `showForecast` writes the announcement. `src/ui/history/impact.ts:54`, the table for screen readers in `createImpact`. `src/ui/history/latest.ts`, the incident links that `createLatestSection` renders. `package.json:19`, the dev packages.
+- **Reason:** Each option needs a new DOM test setup and dev package, and the announcement works today in the manual Chrome smoke test.
+
+- **Terms:**
+  - **Live region:** an element with an `aria-live` attribute. Screen readers announce its text when the text changes.
+  - **Accessible name:** the text that a screen reader reads for a link.
+  - **DOM test level:** a Vitest setup that gives tests a browser document. A simulated DOM, such as `happy-dom` or `jsdom`, or Vitest browser mode can give it.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. The page lives in `src/ui/` and uses plain DOM with no UI framework.
+  - Vitest runs each test in Node with no DOM. The repository has no Vitest config and no DOM package, so no test renders a part of `src/ui/`.
+  - Each option needs a DOM in the test run, so each option adds a dev package. Use the `dependencies` skill before you add it.
+  - When Otto lands, `showForecast` in `src/ui/hero/view.ts` writes the forecast's `announcement` into a hidden live region. An example is "Otto landed on Down. GitHub is down right now."
+  - `docs/spec.md`, section "Otto and the spin", says: "A screen reader hears where Otto landed and the score, in the words of the mockup."
+  - The model tests check the announcement text. An example is the test "uses the newest major or critical incident even when a minor incident starts later" in `src/model/forecast.test.ts`. No test checks that the view writes the text.
+  - `createImpact` in `src/ui/history/impact.ts` renders the count split by impact, with a table for screen readers. `docs/spec.md`, section "Count", says: "Screen readers get the split as a table."
+  - The same section says that the split shows critical, major, minor, and none, in that order. It labels none as "No impact", and it leaves out an impact with no incidents.
+  - `createLatestSection` in `src/ui/history/latest.ts` renders each latest incident as one link. Each row shows the name, the impact, the start day, the start and end times, and the duration.
+  - `docs/spec.md`, section "Latest incidents", says: "The link name includes all the row details, including the duration."
+  - `createImpact` calls `new ResizeObserver` and `requestAnimationFrame`. `createAnimator` in `src/ui/motion/animator.ts` calls `new IntersectionObserver`. The DOM test level must give these, or the tests must stub them.
+- **Problem:** The suite still passes if the view stops writing the live region or loses its `aria-live` attribute. The same holds for the impact table and for the accessible names of the incident links. A second independent review of commit `0bd99bb` found the same gap for the impact table on 2026-12-08. Its DOM probe rendered the table with the expected caption and rows, but no test fails when the figure loses the table.
+- **Impact if no action:** A later view change can silence what screen readers hear, and the gate still passes.
+- **Root question:** How should the gate check what the rendered page gives to screen readers?
+- **Options:**
+  - **A.** Render the forecast view in a DOM test. Check that it writes the result into the live region at the landing. It covers only the announcement. Effort: Medium.
+  - **B.** Add a browser test that runs the spin and reads the live region at the landing. It also runs the frame calls, and it needs a browser test setup. Effort: Medium.
+  - **C.** Test the real landing through the hero, with reduced motion and fake frames. It covers only the announcement. Effort: Medium.
+  - **D.** Add one rendered test level for `src/ui/`, and use it for three tests. Effort: Medium.
+    - Build the inputs as `src/model/snapshot.test.ts` does. It calls `loadGithubStatus` with `statusFetch` and the snapshot fixtures, and then `buildSiteModel`.
+    - The landing announcement: build the view with `createHeroView`, and call `showForecast` with a model forecast. Check the `aria-live` value and the text of the live region.
+    - The incident links: render `createLatestSection` from the model. Check that each accessible name gives every value of its row, the duration too.
+    - The impact table: render `createImpact` with a `Tooltip` from `createTooltip` in `src/ui/tooltip.ts`. Check the caption and the order, the labels, and the counts of the rows.
+    - A comment `// @vitest-environment <name>` at the top of a test file selects the DOM for that file only. The other tests then stay in Node.
+- **Left out:** Another model assertion. It leaves the view wiring untested.
+- **Wider fix:** D. Each later part of `src/ui/` can then get a rendered test with no new setup.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/history-failure-keeps-otto-spinning.md`: `showUnavailable` in `src/ui/hero/view.ts` writes the same live region. A test of the hero in the no-history state needs this DOM test level.
+  - `plans/follow-ups/reduced-motion-change-leaves-otto-moving.md`: a test of the hero during a spin needs frame stubs or this DOM test level.
+  - `plans/follow-ups/paused-frames-skip-the-splat.md`: test setup only. Its animator test can build the stage element with this DOM test level.
+  - `plans/follow-ups/minimum-browser-versions-undefined.md`: its option E, a static text in `index.html`, would need a DOM test too.
+- **Recommendation:** D. One setup covers all three screen-reader outputs, and A covers only the announcement. The first recommendation was A.
+- **Action:** fix after merge, apply D, because every option needs a new dev package and DOM test setup beyond the scope of the branch.

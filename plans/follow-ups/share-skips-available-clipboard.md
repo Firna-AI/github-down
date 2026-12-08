@@ -1,0 +1,44 @@
+# Share skips an available clipboard
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 1, finding 7.
+- **Location:** `src/ui/hero/share.ts:20`, the share check in `shareForecast`. `src/ui/hero/share.ts:54`, the function check in `browserShareTarget`. `src/ui/hero/share.test.ts:47`, the test of a closed share sheet. `docs/mockups/outage-otto/index.html:2357`, the share handler of the mockup. `docs/spec.md`, section "Otto and the spin", the rule for "Share the forecast".
+- **Reason:** Only a browser setup that offers the share function but blocks its use meets the bug, so it is rare.
+
+- **Terms:**
+  - **Share sheet:** the system menu that sends the forecast to a receiving app. `navigator.share` opens it.
+  - **`ShareTarget`:** the object in `src/ui/hero/share.ts` that holds the `share` and `copy` functions. Each function is `null` when the browser does not offer it.
+  - **Permissions policy:** a browser setting of a page or a frame that can block a feature. The `web-share` feature controls `navigator.share`.
+  - **User activation:** the browser's record of a recent click. Some browser features work only with it.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. After Otto lands, "Share the forecast" shares a text and the page URL.
+  - `docs/spec.md` says: "Without a share sheet, the button copies them, and its label says whether the copy worked."
+  - `browserShareTarget` in `src/ui/hero/share.ts` builds the `ShareTarget`. It sets `share` when `typeof navigator.share === "function"`, and `copy` when `navigator.clipboard` exists.
+  - `shareForecast` tries the share sheet first. It copies only when `target.share` is `null`.
+  - After a share error, `shareForecast` keeps the button label for an `AbortError`. Any other error gives the label "Copy didn’t work here".
+  - The Web Share spec says that `share()` rejects with `NotAllowedError` when the permissions policy blocks `web-share`. In that case, `canShare()` returns `false`.
+  - The same spec says that `share()` consumes the user activation after that check. It rejects with `AbortError` when the visitor cancels, and also when no receiving app exists.
+  - Vite's default browser targets are Chrome 111, Edge 111, Firefox 114, Safari 16.4, and Safari on iOS 16.4. In each of them, `navigator.canShare` exists wherever `navigator.share` exists.
+  - `src/ui/hero/share.test.ts` tests `shareForecast` in Node with a fake `ShareTarget`.
+- **Problem:** The code checks only that the share function exists. With sharing blocked and the clipboard available, the button shows "Copy didn’t work here" and makes no clipboard call. A share that fails with `NotAllowedError` or `DataError` gives the same result.
+- **Screenshot:** None, because the review that found the problem was read-only and took no picture. The state needs a frame that allows clipboard writes and blocks the share sheet. After a press of "Share the forecast", the label says "Copy didn’t work here".
+- **Impact if no action:** Visitors in that setup do not get the forecast text and URL, which the button could copy.
+- **Root question:** How should the button share the forecast when the share sheet is missing, is blocked, or fails for a reason other than the visitor's cancel?
+- **Options:**
+  - **A.** Try the clipboard after a denied share request. The share call can consume the user activation first, and some browsers need it for a clipboard write. Effort: Small.
+  - **B.** Ask whether the browser can share the actual text and URL before you choose a target. Choose the clipboard when the browser says no. A share that fails later still gives no copy. Effort: Small.
+  - **C.** Ask `navigator.canShare({ text, url })` before the share call, and copy when it returns `false` or does not exist. Also copy after any share failure other than `AbortError`. Effort: Small.
+    - Give the `ShareTarget` the answer of `canShare`. Add a test in `src/ui/hero/share.test.ts` for each case: `canShare` says no, the share rejects with `NotAllowedError`, and the share rejects with `AbortError`.
+    - After a failed share, the copy can still fail in a browser that needs the user activation. The label then says "Copy didn’t work here", as today.
+    - Add one sentence to `docs/spec.md` for the blocked and the failed cases. For example: "When the browser cannot share them, or the share fails and the visitor did not cancel, the button copies them."
+    - Port the same choice to the share handler of the mockup. The change touches only that handler, not the layout, the motion, or the copy of the mockup.
+  - **D.** After a failed share, offer a copy on the next click. It needs new copy text and a mockup change. Effort: Medium.
+- **Left out:** A copy after the visitor cancels the share sheet. It overrides the visitor's choice. The spec gives a cancel and a missing receiving app the same `AbortError`, so both keep the label.
+- **Wider fix:** C. The choice of target then uses the browser's answer for the actual text and URL, and each failure other than a cancel reaches the clipboard.
+- **Previous examples:** The share handler of the mockup at `docs/mockups/outage-otto/index.html:2357` also checks only `navigator.share`.
+- **Related:**
+  - `plans/follow-ups/minimum-browser-versions-undefined.md`: weak, with no wait. The fix of this item works in each of Vite's default targets, so it does not wait for that decision.
+  - `plans/follow-ups/reduced-motion-change-leaves-otto-moving.md`: weak. Both items name the section "Otto and the spin" of `docs/spec.md`. The new sentence of this item does not conflict with that item.
+- **Recommendation:** C. It covers the missing, the blocked, and the failed share sheet, and it copies during the click when `canShare` says no. The spec rule to copy without a share sheet already covers a share that the page cannot make. So the new sentence only spells out that detail, and it needs no user decision. The first recommendation was B.
+- **Action:** fix after merge, apply C, because this Medium product bug needs a browser that offers sharing but blocks it, so it is rare.

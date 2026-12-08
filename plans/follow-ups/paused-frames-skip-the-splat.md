@@ -1,0 +1,41 @@
+# Paused frames can skip the splat
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 1, finding 4.
+- **Location:** `src/ui/motion/animator.ts:121`, the completion check in `spin`. `src/ui/motion/animator.ts:135`, the drop code, which calls `otto.setSplat` at line 141. `src/ui/motion/animator.ts:51`, the function `rest`. `src/ui/hero/hero.ts:56`, the `setSplat(1)` call for reduced motion in `land`.
+- **Reason:** The bug needs a pause of the browser frames during the drop, which lasts under one second, so it is rare.
+
+- **Terms:**
+  - **DOWN:** the face for an open major or critical incident. Its headline is "Splat.".
+  - **Splat:** Otto's flat resting pose for DOWN. The SVG class `is-splat` hides his body and shows the splat shape.
+  - **Drop:** the DOWN landing. Otto crouches, hops, falls, and spreads into the splat, as `dropFrame` in `src/ui/otto/drop.ts` draws it.
+  - **Look:** one face of Otto with its props and pose, in `src/ui/otto/looks.ts`. The DOWN look has `drop: true`.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. Otto, its octopus mascot, spins on load and lands on a face.
+  - `spin` in `src/ui/motion/animator.ts` draws one frame for each `requestAnimationFrame` call. It computes each frame from the time since the spin started, so a pause skips frames.
+  - On DOWN, Otto first lands facing front. With early data, he lands 1,728.75 ms after the spin starts.
+  - The drop then runs for 920 ms: 480 ms until the splat starts, 380 ms while it spreads, and 60 ms more. `DROP_SWAP_MS` and `DROP_SPREAD_MS` in `src/ui/otto/drop.ts` hold the first two values.
+  - Each drop frame calls `otto.setSplat(drop.splat)` at line 141. Only this call writes a splat progress above 0. `setLook` in `src/ui/otto/otto.ts:103` resets the progress to 0 each time it sets a look.
+  - When the spin is complete, its frame function `step` returns `true` at line 127. The `loop` callback at lines 157 to 163 then calls `rest`. `rest` draws the rest frame but does not call `setSplat`.
+  - With reduced motion, `land` in `src/ui/hero/hero.ts` writes the full splat itself, with `otto.setSplat(1)` at line 56.
+  - No test covers `src/ui/motion/animator.ts`. It calls `requestAnimationFrame`, `cancelAnimationFrame`, and `IntersectionObserver`, which the Node test run does not have. A test can stub them with `vi.stubGlobal` and pass a fake `Otto` that records the `setSplat` calls.
+- **Problem:** The completion check at line 121 runs before the drop code at lines 135 to 142. When a frame comes after a long pause, the spin completes before it writes the splat. With frames at 1,730 ms and 3,000 ms after the spin start, a DOWN landing completes with the splat progress still at 0.
+- **Screenshot:** None, because the review that found the problem was read-only and took no picture. The state needs a frame pause just after a DOWN landing. Otto then stands upright beside the "Splat." headline.
+- **Impact if no action:** After a return to the tab, a visitor can see Otto upright, or stopped part way through the fall, while the page says "Splat.".
+- **Root question:** How should every way into rest show the full resting pose of Otto's look, whatever frames ran before?
+- **Options:**
+  - **A.** Apply the full splat before the completion check returns. The reduced-motion landing keeps its own call in `src/ui/hero/hero.ts`, and an early stop of the drop still skips the splat. Effort: Small.
+  - **B.** Apply the final pose of each look when Otto enters rest. Use that path for the animated and the reduced-motion landing, and remove the `setSplat(1)` call from `land`. Add an animator test that replays frames at 1,730 ms and 3,000 ms and expects the full splat. Effort: Small.
+  - **C.** Move the drop to a browser animation with a lasting final pose. The motion must then match the approved mockup again, which needs a new visual check. Effort: Medium.
+  - **D.** Limit the time step of one frame in `loop` to about 50 ms. A pause then slows the drop and does not skip it. Alone, it does not help when other code stops the drop early. Use it together with B. Effort: Small.
+  - **E.** Make the splat progress a field of the drawn frame, and remove `setSplat`. It changes the `Otto` interface and each call of `render`. Effort: Medium.
+- **Left out:** More time before the completion check. A longer frame pause still skips the splat.
+- **Wider fix:** B. The resting pose then depends on the look, not on which frames ran.
+- **Previous examples:** The approved mockup has the same order. Its completion check at `docs/mockups/outage-otto/index.html:1911` returns before `otto.setSplat(r.splat)` at line 1920, and its idle loop `startIdle` at line 1841 writes no splat. Its gallery helper `renderRest` already writes `setSplat(1)` for a drop look at line 1749, which is the pattern of option B.
+- **Related:**
+  - `plans/follow-ups/reduced-motion-change-leaves-otto-moving.md`: same code. Do this item first or in the same branch. A change of the motion preference during the drop sends Otto to `rest`, which must then write the full splat.
+  - `plans/follow-ups/history-failure-keeps-otto-spinning.md`: same code. `rest` is the exit that stops the spin loop. The two fixes do not conflict.
+  - `plans/follow-ups/screen-reader-output-lacks-rendered-test.md`: test setup only. The animator test can stub the frame calls in Node, or build its stage element with the DOM test level of that item.
+- **Recommendation:** B. It gives every way into rest one path to the final pose, which the reduced-motion fix also needs, so do both in one branch.
+- **Action:** fix after merge, apply B, because this Medium product bug needs a frame pause during the short drop, so it is rare.

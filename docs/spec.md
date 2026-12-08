@@ -1,6 +1,6 @@
 # Outage Otto product spec
 
-Status: ahead of the code. The [post-merge follow-up](../plans/outage-otto-site.md#post-merge-follow-up-non-blocking) builds the hosting.
+Status: ahead of the code. The follow-up item [deploy-outside-github](../plans/follow-ups/deploy-outside-github.md) builds the hosting.
 
 Outage Otto is a joke website. It counts GitHub incidents in the last 365
 days, shows their history, and gives a score for "Will GitHub break today?".

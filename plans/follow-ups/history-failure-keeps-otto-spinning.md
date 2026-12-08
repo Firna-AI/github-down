@@ -1,0 +1,44 @@
+# History failure keeps Otto spinning
+
+- **Severity:** Medium. **Likelihood:** Rare. **Effort:** Small. **Confidence:** High. **Harder later:** No.
+- **Kind:** Fix after merge.
+- **Added:** 2026-12-08, from branch `calummoore/github-down-tracker-oke2`, review round 1, finding 3.
+- **Location:** `src/data/index.ts`, the functions `loadGithubStatus` and `readFeed`. `src/data/client.test.ts`, the loader tests. `src/ui/hero/hero.ts:124`, the timer of the first spin. `src/ui/hero/hero.ts:129`, the `show` method of the hero. `docs/spec.md`, section "No history: the history feed and the fallback both fail".
+- **Reason:** The bug shows only when the history feed and the fallback both fail, so it is rare and does not need to block the merge.
+
+- **Terms:**
+  - **History feed:** the undocumented githubstatus.com feed `history.json?page=1` to `?page=5`. Each page holds one calendar quarter.
+  - **Fallback:** the latest-incidents feed `api/v2/incidents.json`. The page reads it when the history feed fails.
+  - **Unresolved feed:** the feed `api/v2/incidents/unresolved.json`. It lists the open incidents, which decide the face for an open incident and add to the history.
+  - **No-history state:** the page state when the history feed and the fallback both fail.
+- **Background:**
+  - Outage Otto is a joke static page about GitHub incidents. It reads the githubstatus.com feeds in the browser. Otto, its octopus mascot, spins on load and lands on a face.
+  - The approved mockup, `docs/mockups/outage-otto/index.html`, is the reference for the motion of Otto.
+  - `docs/spec.md`, section "No history: the history feed and the fallback both fail", gives the no-history state. Otto shows the neutral face, also when an incident is open. He does not spin, also on a click.
+  - In that state, the page shows no number, no pill, no "Spin again", and no "Share the forecast". The score line says "Otto can’t reach githubstatus.com right now. Check githubstatus.com for the current status."
+  - `loadGithubStatus` in `src/data/index.ts` reads the history and the unresolved feed in parallel. It waits for both with `Promise.all`.
+  - `readFeed` gives each request a limit of 10 seconds, `TIMEOUT_MS`. It makes its own `AbortController` for that limit, so other code cannot abort the request.
+  - `buildSiteModel` in `src/model/index.ts` returns the no-history state when the history is unavailable. It then ignores the unresolved feed.
+  - `createHero` in `src/ui/hero/hero.ts` starts the first spin 280 ms after it builds the hero, `FIRST_SPIN_DELAY_MS`. With motion, `show` only stores the result. The running spin lands by itself, and then `land` shows the no-history state.
+  - When the data comes in late, the spin finishes its turn and lands about 1 second later.
+- **Problem:** When the history feed and the fallback fail fast, the loader still waits for the unresolved request, which can take up to 10 seconds. During that wait, Otto spins and the pill says "Spinning…". After the data comes in, Otto lands first, and only then does the page show the no-history state. A second independent review of commit `0bd99bb` found the same problem on 2026-12-08 and rated its likelihood Common. It also showed that a failure before the first spin timer still starts the spin, with random values in the number.
+- **Screenshot:** None, because the review that found the problem was read-only and took no picture. The state needs stubbed feeds in which both history requests fail and the unresolved request stays pending. Otto then spins, and the pill says "Spinning…".
+- **Impact if no action:** A visitor who needs the link to githubstatus.com sees a loading spin for up to about 11 seconds. Then Otto lands, and only then does the link show.
+- **Root question:** How should the page enter the no-history state as soon as that result is known?
+- **Options:**
+  - **A.** Return as soon as the history fails, and cancel the queued or the active spin when the hero gets that result. Only `land` sets `spinning` back to false, so the cancel must also show the state. A cancel of a running spin stops Otto mid-turn, a motion that the approved mockup does not show, so that part needs the user's approval. Effort: Medium.
+  - **B.** Make unavailable history a final page state. Let that state cancel the motion and show the error through one transition. B alone does not change the loader, so the wait of up to 10 seconds stays. Its cancel of a running spin needs the user's approval, as in A. Effort: Medium.
+  - **C.** Return unavailable history from the loader at once, and abort the unresolved request. In the hero, show the no-history state at once when the result comes in before the first spin starts. A spin that already started lands as today, so C adds no motion. Effort: Small.
+    - Full and partial history still wait for the unresolved feed. That feed decides the face for an open incident and adds open incidents to the history.
+    - Add a loader test in which the history feed and the fallback fail and the unresolved request never settles. The loader must return at once and abort that request.
+    - The tests in `src/data/client.test.ts` use the fake fetch `statusFetch` from `src/data/fixtures/status-fetch.ts` and Vitest fake timers.
+  - **D.** Do A or B together with the loader change of C. Stop a running spin with a short settle motion in place of the full landing. The settle motion is new, so it needs the user's approval. Effort: Medium.
+- **Left out:** A delay of all motion until the feeds finish. It removes the loading spin of the approved mockup, and `docs/spec.md` says that Otto spins at once on load.
+- **Wider fix:** D, built on B. A page state then decides whether a feed response or a running animation can delay the result, and the loader no longer waits. Each way to stop a running spin changes the approved motion, so D waits for the user's approval. The branch that applies C records D as its own item.
+- **Previous examples:** None found.
+- **Related:**
+  - `plans/follow-ups/reduced-motion-change-leaves-otto-moving.md`: same code in `src/ui/hero/hero.ts` and `src/ui/motion/animator.ts`. Both items change how the motion stops. Its recommended option adds a hero page state with a pure reducer. A branch that does both items can make the no-history result one input of that reducer.
+  - `plans/follow-ups/paused-frames-skip-the-splat.md`: same code. `rest` in `src/ui/motion/animator.ts` is the exit that stops the spin loop. The two fixes do not conflict.
+  - `plans/follow-ups/screen-reader-output-lacks-rendered-test.md`: test setup. A test of the hero in the no-history state needs a DOM in the test run, which that item adds. `showUnavailable` in `src/ui/hero/view.ts` writes the live region that its tests read.
+- **Recommendation:** C. It removes the wait of up to 10 seconds with a small change, and it adds no motion that the approved mockup lacks. D, built on B, best protects the codebase, but it waits for the user's approval of a new motion. The first recommendation was B.
+- **Action:** fix after merge, apply C, because this Medium product bug needs both the history feed and the fallback to fail, so it is rare.
