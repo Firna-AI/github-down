@@ -1,6 +1,6 @@
 import { isArray, isRecord, readIncidentFields } from "./incidents";
 import type { Incident } from "./incidents";
-import { readIsoTimestamp, utcTimestamp } from "./timestamps";
+import { DAY_MS, readIsoTimestamp, utcTimestamp } from "./timestamps";
 
 export interface HistoryPage {
   readonly year: number;
@@ -84,7 +84,7 @@ function readHistoryTimes(
     end.minute,
   );
   if (end.date === null && resolvedAt < startedAt) {
-    resolvedAt += 86_400_000;
+    resolvedAt += DAY_MS;
   }
   if (resolvedAt < startedAt) {
     throw new Error("Incident resolution predates its start");

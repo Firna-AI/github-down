@@ -32,7 +32,17 @@ const openIncidents: StatusData["openIncidents"] = {
 
 it("counts a missing table year only when all four quarters are present", () => {
   const complete = buildSiteModel(
-    { history: { kind: "full", pages: quarters }, openIncidents },
+    {
+      history: {
+        kind: "full",
+        pages: quarters,
+        coverage: {
+          start: Date.parse("2027-01-01T00:00Z"),
+          end: Date.parse("2028-03-31T23:59:59.999Z"),
+        },
+      },
+      openIncidents,
+    },
     Date.parse("2028-02-01T12:00Z"),
   );
   expect(complete).toHaveProperty("history.annual.9", {
@@ -50,6 +60,10 @@ it("counts a missing table year only when all four quarters are present", () => 
     {
       history: {
         kind: "full",
+        coverage: {
+          start: Date.parse("2027-04-01T00:00Z"),
+          end: Date.parse("2028-06-30T23:59:59.999Z"),
+        },
         pages: [
           { year: 2028, quarter: 2, incidents: [] },
           ...quarters.slice(0, -1),
@@ -68,12 +82,17 @@ it("counts a missing table year only when all four quarters are present", () => 
 });
 
 it("shows the fixed full-year table with partial history", () => {
+  const now = Date.parse("2028-02-01T12:00Z");
   const model = buildSiteModel(
     {
-      history: { kind: "partial", incidents: [january, october] },
+      history: {
+        kind: "partial",
+        incidents: [january, october],
+        coverage: { start: Date.parse("2027-10-02T00:00Z"), end: now },
+      },
       openIncidents,
     },
-    Date.parse("2028-02-01T12:00Z"),
+    now,
   );
 
   expect(model).toHaveProperty("history.annual", [

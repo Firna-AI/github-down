@@ -2,15 +2,30 @@ import { parseHistoryPage } from "./history";
 import type { HistoryPage } from "./history";
 import { GITHUB_STATUS_URL, parseIncidentFeed } from "./incidents";
 import type { Incident } from "./incidents";
+import { utcDayStart, utcWindowStart } from "./timestamps";
 
 export { parseHistoryPage } from "./history";
 export type { HistoryPage } from "./history";
 export { GITHUB_STATUS_URL, parseIncidentFeed } from "./incidents";
 export type { Impact, Incident } from "./incidents";
 
+export interface HistoryCoverage {
+  // Inclusive UTC timestamps. The start is always at midnight.
+  readonly start: number;
+  readonly end: number;
+}
+
 export type HistoryFeed =
-  | { readonly kind: "full"; readonly pages: readonly HistoryPage[] }
-  | { readonly kind: "partial"; readonly incidents: readonly Incident[] }
+  | {
+      readonly kind: "full";
+      readonly pages: readonly HistoryPage[];
+      readonly coverage: HistoryCoverage;
+    }
+  | {
+      readonly kind: "partial";
+      readonly incidents: readonly Incident[];
+      readonly coverage: HistoryCoverage;
+    }
   | { readonly kind: "unavailable" };
 
 export type OpenIncidentsFeed =
@@ -59,7 +74,10 @@ async function readFeed<T>(
   }
 }
 
-async function loadHistory(fetch: StatusFetch): Promise<HistoryFeed> {
+async function loadHistory(
+  fetch: StatusFetch,
+  now: number,
+): Promise<HistoryFeed> {
   try {
     const pages = await Promise.all(
       HISTORY_PAGES.map((page) =>
@@ -72,8 +90,10 @@ async function loadHistory(fetch: StatusFetch): Promise<HistoryFeed> {
     );
     const quarterIndex = (page: HistoryPage) => page.year * 4 + page.quarter;
     const [first] = pages;
+    const last = pages.at(-1);
     if (
       first === undefined ||
+      last === undefined ||
       pages.some(
         (page, index) => quarterIndex(page) !== quarterIndex(first) - index,
       )
@@ -82,7 +102,14 @@ async function loadHistory(fetch: StatusFetch): Promise<HistoryFeed> {
         "GitHub Status history has a missing or repeated quarter",
       );
     }
-    return { kind: "full", pages };
+    const coverage = {
+      start: Date.UTC(last.year, (last.quarter - 1) * 3, 1),
+      end: Date.UTC(first.year, first.quarter * 3, 1) - 1,
+    };
+    if (coverage.start > utcWindowStart(now) || coverage.end < now) {
+      throw new Error("GitHub Status history does not cover the window");
+    }
+    return { kind: "full", pages, coverage };
   } catch {
     try {
       const incidents = await readFeed(
@@ -90,7 +117,12 @@ async function loadHistory(fetch: StatusFetch): Promise<HistoryFeed> {
         `${INCIDENTS_URL}.json`,
         parseIncidentFeed,
       );
-      return { kind: "partial", incidents };
+      const oldest = incidents.reduce(
+        (day, incident) => Math.min(day, utcDayStart(incident.startedAt)),
+        Infinity,
+      );
+      const start = oldest <= utcDayStart(now) ? oldest : utcWindowStart(now);
+      return { kind: "partial", incidents, coverage: { start, end: now } };
     } catch {
       return { kind: "unavailable" };
     }
@@ -113,10 +145,11 @@ async function loadOpenIncidents(
 }
 
 export async function loadGithubStatus(
+  now: number,
   fetch: StatusFetch = (url, options) => globalThis.fetch(url, options),
 ): Promise<StatusData> {
   const [history, openIncidents] = await Promise.all([
-    loadHistory(fetch),
+    loadHistory(fetch, now),
     loadOpenIncidents(fetch),
   ]);
   return { history, openIncidents };

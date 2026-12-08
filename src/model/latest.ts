@@ -2,14 +2,19 @@ import type { Incident } from "../data";
 import { MINUTE_MS, utcDate, utcTime } from "./dates";
 import { IMPACT_LABELS } from "./impacts";
 
+interface IncidentPart {
+  readonly display: string;
+  readonly spoken: string;
+}
+
 export interface LatestIncident extends Incident {
-  readonly dateLabel: string;
-  readonly endDateLabel: string | null;
-  readonly startTime: string;
-  readonly endTime: string;
-  readonly impactLabel: string;
-  readonly durationMinutes: number | null;
-  readonly durationText: string;
+  readonly parts: readonly [
+    name: IncidentPart,
+    impact: IncidentPart,
+    date: IncidentPart,
+    time: IncidentPart,
+    duration: IncidentPart,
+  ];
   readonly accessibleText: string;
 }
 
@@ -21,47 +26,56 @@ export interface LatestIncidents {
   readonly timeZoneText: string;
 }
 
-function durationText(minutes: number): string {
-  if (minutes < 60) {
-    return `${minutes} min`;
+function durationPart(minutes: number): IncidentPart {
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  const spokenMinutes = `${rest} ${rest === 1 ? "minute" : "minutes"}`;
+  if (hours === 0) {
+    return { display: `${minutes} min`, spoken: spokenMinutes };
   }
-  const rest = String(minutes % 60).padStart(2, "0");
-  return `${Math.floor(minutes / 60)} h ${rest} min`;
+  const spokenHours = `${hours} ${hours === 1 ? "hour" : "hours"}`;
+  return {
+    display: `${hours} h ${String(rest).padStart(2, "0")} min`,
+    spoken: rest === 0 ? spokenHours : `${spokenHours} ${spokenMinutes}`,
+  };
 }
 
 function latestRow(incident: Incident): LatestIncident {
   const { startedAt, resolvedAt } = incident;
   const startDate = utcDate(startedAt);
   const endDate = resolvedAt === null ? null : utcDate(resolvedAt);
-  const endDateLabel =
+  const endDay =
     endDate !== null && endDate.date !== startDate.date
-      ? endDate.dateLabel
-      : null;
+      ? ` on ${endDate.dateLabel}`
+      : "";
   const startTime = utcTime(startedAt);
   const endTime = resolvedAt === null ? "now" : utcTime(resolvedAt);
-  const durationMinutes =
-    resolvedAt === null
-      ? null
-      : Math.round((resolvedAt - startedAt) / MINUTE_MS);
   const impactLabel = IMPACT_LABELS[incident.impact];
-  const impactText =
-    incident.impact === "none" ? impactLabel : `${impactLabel} impact`;
-  const timing =
+  const parts: LatestIncident["parts"] = [
+    { display: incident.name, spoken: incident.name },
+    {
+      display: impactLabel,
+      spoken:
+        incident.impact === "none" ? impactLabel : `${impactLabel} impact`,
+    },
+    { display: startDate.dateLabel, spoken: startDate.dateLabel },
+    {
+      display: `${startTime}–${endTime}`,
+      spoken:
+        resolvedAt === null
+          ? `started ${startTime} UTC`
+          : `${startTime} to ${endTime} UTC${endDay}`,
+    },
     resolvedAt === null
-      ? `started ${startTime} UTC, ongoing`
-      : `${startTime} to ${endTime} UTC${endDateLabel === null ? "" : ` on ${endDateLabel}`}`;
+      ? { display: "Ongoing", spoken: "ongoing" }
+      : durationPart(Math.round((resolvedAt - startedAt) / MINUTE_MS)),
+  ];
+  const [name, ...details] = parts;
 
   return {
     ...incident,
-    dateLabel: startDate.dateLabel,
-    endDateLabel,
-    startTime,
-    endTime,
-    impactLabel,
-    durationMinutes,
-    durationText:
-      durationMinutes === null ? "Ongoing" : durationText(durationMinutes),
-    accessibleText: `${incident.name}. ${impactText}, ${startDate.dateLabel}, ${timing}. Opens githubstatus.com.`,
+    parts,
+    accessibleText: `${name.spoken}. ${details.map((part) => part.spoken).join(", ")}. Opens githubstatus.com.`,
   };
 }
 

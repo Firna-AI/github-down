@@ -1,5 +1,6 @@
-import type { Impact, Incident } from "../data";
-import { DAY_MS, WEEKDAYS, WINDOW_DAYS, utcDate, utcDayStart } from "./dates";
+import type { HistoryCoverage, Impact, Incident } from "../data";
+import { DAY_MS, WINDOW_DAYS, utcDayStart } from "../data/timestamps";
+import { WEEKDAYS, utcDate } from "./dates";
 import type { UtcDate, Weekday } from "./dates";
 import { IMPACTS } from "./impacts";
 
@@ -28,7 +29,7 @@ export type ScoredWeekday = WeekdayShare & { readonly percent: number };
 
 export function buildCalendar(
   start: number,
-  coveredStart: number,
+  coverage: HistoryCoverage,
   incidents: readonly Incident[],
 ): readonly CalendarDay[] {
   const starts = new Map<number, { count: number; worstImpact: Impact }>();
@@ -50,7 +51,7 @@ export function buildCalendar(
   return Array.from({ length: WINDOW_DAYS }, (_, index) => {
     const day = start + index * DAY_MS;
     const date = utcDate(day);
-    if (day < coveredStart) {
+    if (day < coverage.start || day > coverage.end) {
       return { ...date, kind: "unknown", count: null, worstImpact: null };
     }
     const tally = starts.get(day);

@@ -5,7 +5,14 @@ import { buildSiteModel } from "../../model";
 import { monthLabels, placeDays } from "./calendar-layout";
 
 const noIncidents: StatusData = {
-  history: { kind: "full", pages: [] },
+  history: {
+    kind: "full",
+    pages: [],
+    coverage: {
+      start: Date.parse("2025-10-01T00:00Z"),
+      end: Date.parse("2026-12-31T23:59:59.999Z"),
+    },
+  },
   openIncidents: { kind: "available", incidents: [] },
 };
 

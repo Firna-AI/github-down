@@ -29,6 +29,10 @@ function fullHistory(
 ): HistoryFeed {
   return {
     kind: "full",
+    coverage: {
+      start: Date.parse("2025-10-01T00:00Z"),
+      end: Date.parse("2026-12-31T23:59:59.999Z"),
+    },
     pages: [
       { year: 2026, quarter: 4, incidents },
       { year: 2025, quarter: 4, incidents: older },
@@ -117,21 +121,11 @@ it("merges intervals across UTC days and uses only resolved incidents for the me
       medianMinutes: 105,
       latest: {
         rows: [
-          {
-            code: "c",
-            endTime: "now",
-            durationText: "Ongoing",
-            durationMinutes: null,
-          },
-          { code: "b", durationText: "5 h 00 min" },
-          {
-            code: "a",
-            durationText: "3 h 00 min",
-            dateLabel: "Tue 1 Dec",
-            endDateLabel: "Wed 2 Dec",
-          },
-          { code: "e", durationText: "0 min" },
-          { code: "d", durationText: "30 min" },
+          { code: "c", resolvedAt: null },
+          { code: "b" },
+          { code: "a" },
+          { code: "e" },
+          { code: "d" },
         ],
         visibleCount: 5,
         showMoreText: null,
@@ -139,15 +133,47 @@ it("merges intervals across UTC days and uses only resolved incidents for the me
     },
     forecast: { kind: "band", score: 2 },
   });
+  if (model.kind === "unavailable") {
+    throw new Error("Expected a history for the latest incidents");
+  }
+  const { rows } = model.history.latest;
+  expect(rows.map(({ parts: [, , , , duration] }) => duration.display)).toEqual(
+    ["Ongoing", "5 h 00 min", "3 h 00 min", "0 min", "30 min"],
+  );
+  expect(rows[0]?.parts[3].display).toBe("05:00–now");
+  expect(rows[2]?.parts[2].display).toBe("Tue 1 Dec");
+  expect(rows[2]?.parts[3].spoken).toBe("23:00 to 02:00 UTC on Wed 2 Dec");
+});
+
+it("includes the resolved duration in the latest incident link name", () => {
+  const model = buildSiteModel(
+    {
+      history: fullHistory([
+        incident("resolved", "2026-12-02T01:00Z", "2026-12-02T06:00Z"),
+      ]),
+      openIncidents: { kind: "available", incidents: [] },
+    },
+    now,
+  );
+
+  expect(model).toHaveProperty(
+    "history.latest.rows.0.accessibleText",
+    "resolved. Minor impact, Wed 2 Dec, 01:00 to 06:00 UTC, 5 hours. Opens githubstatus.com.",
+  );
 });
 
 it("uses the fallback start for counts, score, copy, and calendar coverage", () => {
+  const reference = Date.parse("2026-12-02T19:43:09.690Z");
   const model = buildSiteModel(
     {
-      history: { kind: "partial", incidents: parseIncidentFeed(latestFixture) },
+      history: {
+        kind: "partial",
+        incidents: parseIncidentFeed(latestFixture),
+        coverage: { start: Date.parse("2026-10-19T00:00Z"), end: reference },
+      },
       openIncidents: { kind: "unavailable" },
     },
-    Date.parse("2026-12-02T19:43:09.690Z"),
+    reference,
   );
 
   expect(model).toMatchObject({
@@ -208,6 +234,7 @@ it("clamps fallback coverage to the rolling window and gives empty stats finite 
     {
       history: {
         kind: "partial",
+        coverage: { start: Date.parse("2025-12-02T00:00Z"), end: now },
         incidents: [incident("old", "2025-12-02T12:00Z", "2025-12-02T14:00Z")],
       },
       openIncidents: { kind: "available", incidents: [] },

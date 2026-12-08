@@ -1,7 +1,5 @@
 export const MINUTE_MS = 60_000;
 export const HOUR_MS = 60 * MINUTE_MS;
-export const DAY_MS = 24 * HOUR_MS;
-export const WINDOW_DAYS = 365;
 
 export const WEEKDAYS = [
   "Monday",
@@ -28,10 +26,6 @@ const shortMonth = new Intl.DateTimeFormat("en-US", {
   month: "short",
   timeZone: "UTC",
 });
-
-export function utcDayStart(timestamp: number): number {
-  return Math.floor(timestamp / DAY_MS) * DAY_MS;
-}
 
 export function utcDate(timestamp: number): UtcDate {
   const date = new Date(timestamp);

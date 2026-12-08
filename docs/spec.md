@@ -43,7 +43,7 @@ does not show.
 
 - The page uses UTC for every day, date, and time. The footer and the latest
   incidents say "Times in UTC." Today is the current UTC day by the
-  visitor's clock.
+  visitor's clock when the page loads.
 - The window is the 365 UTC days that end with today. Today is in the
   window. Example: on 2 December 2026, the window runs from 3 December 2025
   to 2 December 2026.
@@ -60,11 +60,12 @@ no server. Reason: nothing to run and no cost. Each feed sends
 | Feed | URL | Use |
 | --- | --- | --- |
 | History | `https://www.githubstatus.com/history.json?page=1` to `?page=5` | The history and the score |
-| Unresolved incidents | `https://www.githubstatus.com/api/v2/incidents/unresolved.json` | The open incidents, which decide the live state |
+| Unresolved incidents | `https://www.githubstatus.com/api/v2/incidents/unresolved.json` | The open incidents for the live state and the history |
 | Latest incidents | `https://www.githubstatus.com/api/v2/incidents.json` | The fallback for the history |
 
 - The history feed is undocumented. Each page holds one calendar quarter.
-  Page 1 is the current quarter, so pages 1 to 5 always cover the window.
+  The page uses the fallback if pages 1 to 5 fail to give five consecutive
+  quarters that cover the window.
 - The latest-incidents feed is documented. It holds only the 50 latest
   incidents.
 - The page reads the feeds once, when it loads. "Spin again" does not read
@@ -174,7 +175,9 @@ Until the data is in, the history shows no numbers.
 ### Count
 
 - The count is the number of incidents in the window, as in "309 incidents
-  in 365 days."
+  in 365 days." It includes unresolved incidents that started in the covered
+  window. When both feeds list an incident, the unresolved feed supplies its
+  name, impact, and open state.
 - The count includes every incident, whatever its impact. Left out: major
   and critical incidents only, and a count of time. Reason: honest and
   still funny.
@@ -221,9 +224,9 @@ The tiles count over the window.
   2021: 91, 2022: 136, 2023: 165, 2024: 124, 2025: 207. Reason: the five
   history pages cover only the last 15 months, and 40 page reads on each
   visit would be slow.
-- The page counts the current year from the history pages. A past year
-  that the table lacks counts from the pages when all four of its quarters
-  are there. Otherwise the chart leaves it out.
+- The page counts the current year from the history pages and the unresolved
+  feed. It counts a past year that the table lacks when the history pages
+  cover all four quarters of that year.
 - A note under the chart says "GitHub may have changed how finely it
   splits incidents over the years."
 - With partial history, the chart shows the table years only.
@@ -237,7 +240,8 @@ The tiles count over the window.
   times, and the duration. An open incident shows "now" as its end and
   "Ongoing" as its duration.
 - Each row is one link to `https://www.githubstatus.com/incidents/<code>`.
-  `<code>` is the code of the incident.
+  `<code>` is the code of the incident. The link name includes all the row
+  details, including the duration.
 
 ## History failure
 

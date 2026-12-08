@@ -10,10 +10,12 @@ import { statusFetch } from "../data/fixtures/status-fetch";
 import { buildSiteModel } from "./index";
 
 it("computes the known 365-day totals from the December 2, 2026 snapshot", async () => {
+  const now = Date.parse("2026-12-02T19:43:09.690Z");
   const data = await loadGithubStatus(
+    now,
     statusFetch([page1, page2, page3, page4, page5]),
   );
-  const model = buildSiteModel(data, Date.parse("2026-12-02T19:43:09.690Z"));
+  const model = buildSiteModel(data, now);
 
   expect(model).toMatchObject({
     kind: "full",

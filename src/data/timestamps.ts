@@ -1,5 +1,16 @@
+export const DAY_MS = 86_400_000;
+export const WINDOW_DAYS = 365;
+
 const ISO_TIMESTAMP =
   /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+export function utcDayStart(timestamp: number): number {
+  return Math.floor(timestamp / DAY_MS) * DAY_MS;
+}
+
+export function utcWindowStart(timestamp: number): number {
+  return utcDayStart(timestamp) - (WINDOW_DAYS - 1) * DAY_MS;
+}
 
 export function utcTimestamp(
   year: number,

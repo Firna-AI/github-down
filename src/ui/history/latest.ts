@@ -8,23 +8,22 @@ function incidentRow(
   row: LatestIncident,
   hiddenAtFirst: boolean,
 ): HTMLLIElement {
-  const duration =
-    row.durationMinutes === null
-      ? h("span", { className: "ongoing" }, [row.durationText])
-      : row.durationText;
+  const [name, impact, date, time, duration] = row.parts;
+  const durationContent =
+    row.resolvedAt === null
+      ? h("span", { className: "ongoing" }, [duration.display])
+      : duration.display;
   const link = externalLink(
     [
-      h("span", { className: "inc-name" }, [row.name]),
+      h("span", { className: "inc-name" }, [name.display]),
       h("span", { className: "inc-meta" }, [
         h("span", { className: "inc-imp" }, [
           h("i", { className: `imp-${row.impact}` }),
-          row.impactLabel,
+          impact.display,
         ]),
-        h("span", { className: "inc-date" }, [row.dateLabel]),
-        h("span", { className: "inc-time" }, [
-          `${row.startTime}–${row.endTime}`,
-        ]),
-        h("span", { className: "inc-dur" }, [duration]),
+        h("span", { className: "inc-date" }, [date.display]),
+        h("span", { className: "inc-time" }, [time.display]),
+        h("span", { className: "inc-dur" }, [durationContent]),
       ]),
       rowArrowIcon(),
     ],

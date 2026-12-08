@@ -2173,7 +2173,7 @@ function renderRecent() {
     const go = document.createElementNS(SVGNS, 'svg');
     go.setAttribute('viewBox', '0 0 18 18'); go.setAttribute('class', 'inc-go'); go.setAttribute('aria-hidden', 'true');
     go.innerHTML = '<path d="M5 4h9v9M14 4 4 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>';
-    a.setAttribute('aria-label', `${r.name}. ${IMPACT_LABEL[r.impact]} impact, ${fmtDay(parseISO(r.date))}, ${r.end ? `${r.start} to ${r.end} UTC` : `started ${r.start} UTC, ongoing`}. Opens githubstatus.com.`);
+    a.setAttribute('aria-label', `${r.name}. ${IMPACT_LABEL[r.impact]} impact, ${fmtDay(parseISO(r.date))}, ${r.end ? `${r.start} to ${r.end} UTC, duration ${dur.textContent}` : `started ${r.start} UTC, ongoing`}. Opens githubstatus.com.`);
     a.append(name, meta, go);
     li.append(a);
     list.append(li);

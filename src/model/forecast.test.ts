@@ -7,7 +7,14 @@ import { bandForScore, buildSiteModel, jokeForRespin } from "./index";
 
 const now = Date.parse("2026-12-02T19:43:09.690Z");
 const noEvents: StatusData = {
-  history: { kind: "full", pages: [] },
+  history: {
+    kind: "full",
+    pages: [],
+    coverage: {
+      start: Date.parse("2025-10-01T00:00Z"),
+      end: Date.parse("2026-12-31T23:59:59.999Z"),
+    },
+  },
   openIncidents: { kind: "available", incidents: [] },
 };
 
@@ -37,6 +44,7 @@ it("rounds a half percent up with the dates that the fallback can cover", () => 
       ...noEvents,
       history: {
         kind: "partial",
+        coverage: { start: Date.parse("2026-10-14T00:00Z"), end: now },
         incidents: parseIncidentFeed({
           incidents: [
             {
@@ -66,6 +74,7 @@ it("ranks only covered weekdays when the fallback starts today", () => {
       ...noEvents,
       history: {
         kind: "partial",
+        coverage: { start: Date.parse("2026-12-02T00:00Z"), end: now },
         incidents: parseIncidentFeed({
           incidents: latestFixture.incidents.filter(
             (incident) => incident.id === "4vb3myg6142y",
@@ -133,7 +142,7 @@ it("uses the newest major or critical incident even when a minor incident starts
       kind: "down",
       face: "down",
       score: 100,
-      weekdayScore: 0,
+      weekdayScore: 2,
       pill: "Splat · Right now",
       headline: "Splat.",
       oneLiner: "GitHub is down right now. So is Otto.",
@@ -179,17 +188,17 @@ it("uses Wobbly for an open no-impact incident and keeps the weekday score", () 
     forecast: {
       kind: "wobbly",
       face: "wobbly",
-      score: 0,
+      score: 2,
       eyebrow: "Otto’s forecast · Wed 2 Dec",
       pill: "Wobbly · Minor incident",
       headline: "A bit wobbly.",
       oneLiner: "A minor incident is open. Otto feels seasick.",
       incident: { code: "open" },
       question: { verb: "breaks", replacement: null },
-      line: "0% of Wednesdays in the past year had at least one GitHub incident. That’s the whole model.",
-      shareText: "Otto says there’s a 0% chance GitHub breaks today.",
+      line: "2% of Wednesdays in the past year had at least one GitHub incident. That’s the whole model.",
+      shareText: "Otto says there’s a 2% chance GitHub breaks today.",
       announcement:
-        "Otto landed on Wobbly. Chance GitHub breaks today: 0 percent.",
+        "Otto landed on Wobbly. Chance GitHub breaks today: 2 percent.",
     },
   });
 });

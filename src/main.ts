@@ -11,8 +11,7 @@ const NO_DATA: StatusData = {
 
 // The page shows a failure only as a page state of the spec, so a model that
 // cannot be built shows the same state as feeds that cannot be read.
-function siteModel(data: StatusData): SiteModel {
-  const now = Date.now();
+function siteModel(data: StatusData, now: number): SiteModel {
   try {
     return buildSiteModel(data, now);
   } catch {
@@ -20,15 +19,16 @@ function siteModel(data: StatusData): SiteModel {
   }
 }
 
+const now = Date.now();
 const reducedMotion = window.matchMedia(
   "(prefers-reduced-motion: reduce)",
 ).matches;
 // The eyebrow names only today's date, so it shows before the data is in.
 const page = createPage(document.body, {
   reducedMotion,
-  eyebrow: siteModel(NO_DATA).forecast.eyebrow,
+  eyebrow: siteModel(NO_DATA, now).forecast.eyebrow,
 });
-void loadGithubStatus().then(
-  (data) => page.show(siteModel(data)),
-  () => page.show(siteModel(NO_DATA)),
+void loadGithubStatus(now).then(
+  (data) => page.show(siteModel(data, now)),
+  () => page.show(siteModel(NO_DATA, now)),
 );

@@ -1,4 +1,5 @@
 import type { HistoryFeed, Impact, Incident, OpenIncidentsFeed } from "../data";
+import { DAY_MS, utcDayStart, utcWindowStart } from "../data/timestamps";
 import { ANNUAL_NOTE, annualCounts } from "./annual";
 import type { AnnualCount } from "./annual";
 import { buildCalendar, summarizeCalendar } from "./calendar";
@@ -8,7 +9,7 @@ import type {
   ScoredWeekday,
   WeekdayShare,
 } from "./calendar";
-import { DAY_MS, MINUTE_MS, WINDOW_DAYS, utcDayStart } from "./dates";
+import { MINUTE_MS } from "./dates";
 import { IMPACTS, IMPACT_LABELS } from "./impacts";
 import { latestIncidents } from "./latest";
 import type { LatestIncidents } from "./latest";
@@ -76,17 +77,17 @@ function uniqueIncidents(
     }
   }
 
-  if (history.kind === "full" && open.kind === "available") {
+  if (open.kind === "available") {
     for (const current of open.incidents) {
       const row = byCode.get(current.code);
       // The unresolved feed can add seconds to the same reported start.
-      if (
-        row?.resolvedAt === null &&
-        Math.floor(row.startedAt / MINUTE_MS) ===
+      const startedAt =
+        row !== undefined &&
+        Math.floor(row.startedAt / MINUTE_MS) !==
           Math.floor(current.startedAt / MINUTE_MS)
-      ) {
-        byCode.set(row.code, { ...row, startedAt: current.startedAt });
-      }
+          ? row.startedAt
+          : current.startedAt;
+      byCode.set(current.code, { ...current, startedAt, resolvedAt: null });
     }
   }
   return [...byCode.values()];
@@ -115,27 +116,22 @@ export function buildHistory(
   open: OpenIncidentsFeed,
   now: number,
 ): HistoryModel {
-  const today = utcDayStart(now);
-  const normalStart = today - (WINDOW_DAYS - 1) * DAY_MS;
-  const throughToday = uniqueIncidents(source, open).filter(
-    (incident) => utcDayStart(incident.startedAt) <= today,
-  );
-  const oldest = throughToday.reduce(
-    (day, incident) => Math.min(day, utcDayStart(incident.startedAt)),
-    Infinity,
-  );
+  const { coverage } = source;
+  const normalStart = utcWindowStart(now);
+  const start = Math.max(normalStart, coverage.start);
+  const end = Math.min(utcDayStart(now), utcDayStart(coverage.end));
+  const coveredIncidents = uniqueIncidents(source, open).filter((incident) => {
+    const day = utcDayStart(incident.startedAt);
+    return day >= coverage.start && day <= end;
+  });
   const partial = source.kind === "partial";
-  const start =
-    partial && Number.isFinite(oldest)
-      ? Math.max(normalStart, oldest)
-      : normalStart;
-  const inWindow = throughToday.filter(
-    (incident) => utcDayStart(incident.startedAt) >= start,
+  const inWindow = coveredIncidents.filter(
+    (incident) => incident.startedAt >= start,
   );
-  const calendar = buildCalendar(normalStart, start, inWindow);
+  const calendar = buildCalendar(normalStart, coverage, inWindow);
   const { first, ...summary } = summarizeCalendar(calendar);
 
-  const days = (today - start) / DAY_MS + 1;
+  const days = (end - start) / DAY_MS + 1;
   const totalHours = days * 24;
   const count = inWindow.length;
   const everyHours = count === 0 ? null : Math.round(totalHours / count);
@@ -162,7 +158,7 @@ export function buildHistory(
     annual: annualCounts(
       new Date(now).getUTCFullYear(),
       source.kind === "full" ? source.pages : null,
-      throughToday,
+      coveredIncidents,
     ),
     annualNote: ANNUAL_NOTE,
     latest: latestIncidents(inWindow),
