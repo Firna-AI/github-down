@@ -1,0 +1,167 @@
+.recent {
+  padding: 84px 0 72px;
+}
+.sec-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.sec-head h2 {
+  font-size: clamp(34px, 3.6vw, 52px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.sec-head p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-2);
+}
+.inc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+.inc-list li {
+  border-bottom: 1px solid var(--line-2);
+}
+.inc-list li.more-row {
+  display: none;
+}
+.inc-list.all li.more-row {
+  display: block;
+}
+.inc-empty {
+  margin: 16px 0 0;
+  color: var(--ink-2);
+}
+
+/* Each row is one link. */
+.inc {
+  display: grid;
+  grid-template-columns: 118px minmax(0, 1fr) 104px 128px 104px 18px;
+  grid-template-areas: "imp name date time dur go";
+  align-items: center;
+  gap: 18px;
+  padding: 16px 12px;
+  text-decoration: none;
+  border-radius: 12px;
+  transition: background 0.15s;
+}
+.inc-imp {
+  grid-area: imp;
+}
+.inc-name {
+  grid-area: name;
+}
+.inc-date {
+  grid-area: date;
+}
+.inc-time {
+  grid-area: time;
+}
+.inc-dur {
+  grid-area: dur;
+}
+.inc-go {
+  grid-area: go;
+}
+.inc:hover {
+  background: rgba(35, 27, 61, 0.05);
+}
+.inc:focus-visible {
+  outline-offset: -3px;
+}
+.inc-imp {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.inc-imp i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  flex: none;
+}
+.inc-name {
+  font-weight: 800;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.inc-date,
+.inc-time,
+.inc-dur {
+  font-size: 15px;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.inc-dur {
+  text-align: right;
+}
+.ongoing {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #e8322b;
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+}
+.inc-go {
+  width: 18px;
+  height: 18px;
+  color: var(--ink-3);
+}
+.inc:hover .inc-go {
+  color: var(--ink);
+}
+.more-wrap {
+  margin-top: 22px;
+}
+
+@media (min-width: 881px) {
+  .inc-meta {
+    display: contents;
+  }
+}
+
+@media (max-width: 880px) {
+  .recent {
+    padding: 56px 0 48px;
+  }
+  .inc {
+    grid-template-columns: minmax(0, 1fr) 18px;
+    grid-template-areas: "name go" "meta go";
+    gap: 6px 12px;
+    padding: 14px 6px;
+  }
+  .inc-name {
+    grid-area: name;
+    font-size: 16px;
+  }
+  .inc-meta {
+    grid-area: meta;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+  }
+  .inc-meta > * {
+    grid-area: auto;
+  }
+  .inc-go {
+    grid-area: go;
+  }
+  .inc-dur {
+    text-align: left;
+  }
+}

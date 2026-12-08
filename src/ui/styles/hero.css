@@ -1,0 +1,197 @@
+.hero {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 5.5vw, 80px) 36px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 540px) minmax(0, 1.14fr);
+  align-items: center;
+  gap: clamp(16px, 2.8vw, 44px);
+  min-height: clamp(640px, calc(100svh - 76px), 960px);
+}
+
+/* The colour of the face that Otto landed on, for the disc and the pill. */
+.hero[data-face="zen"] {
+  --band: #8be0be;
+}
+.hero[data-face="side"] {
+  --band: #b3beff;
+}
+.hero[data-face="nervous"] {
+  --band: #ffe066;
+}
+.hero[data-face="panic"] {
+  --band: #ffb020;
+}
+.hero[data-face="doom"] {
+  --band: #3a2d5f;
+  --band-ink: #fff8ef;
+}
+.hero[data-face="wobbly"] {
+  --band: #c5e86c;
+}
+.hero[data-face="down"] {
+  --band: #ff4f45;
+}
+
+.q .eyebrow {
+  margin: 0 0 20px;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.q h1 {
+  font-size: clamp(46px, 4.7vw, 70px);
+  line-height: 0.93;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+}
+.q h1 s {
+  text-decoration: line-through;
+  text-decoration-thickness: 0.09em;
+  color: var(--ink-3);
+}
+.q h1 .now {
+  color: #e8322b;
+}
+.basis {
+  margin: 24px 0 0;
+  max-width: 31ch;
+  font-size: 16px;
+  color: var(--ink-2);
+}
+.basis a {
+  font-weight: 800;
+}
+.live-line {
+  display: block;
+  margin-top: 2px;
+}
+.reveal {
+  transition:
+    opacity 0.45s ease,
+    transform 0.45s ease;
+}
+.is-spinning .reveal {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: none;
+}
+
+.stage-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 480 / 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage.is-still {
+  cursor: default;
+}
+.disc {
+  position: absolute;
+  left: 5%;
+  top: 6.5%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--disc-idle);
+  overflow: hidden;
+  transition: transform 0.3s;
+}
+.disc::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--band);
+  transform: scale(0);
+  transition: transform 0.75s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.disc.is-flooded::before {
+  transform: scale(1);
+}
+.disc::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: repeating-radial-gradient(
+    circle at 50% 50%,
+    transparent 0 46px,
+    rgba(255, 255, 255, 0.2) 46px 48px
+  );
+}
+.otto-host {
+  position: absolute;
+  inset: 0;
+}
+.stage:hover .disc {
+  transform: scale(1.015);
+}
+.stage.is-still:hover .disc {
+  transform: none;
+}
+.spin-btn {
+  margin-top: 6px;
+}
+
+@media (max-width: 1180px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 460px) minmax(0, 1.1fr);
+  }
+  .q .eyebrow {
+    font-size: 12.5px;
+    letter-spacing: 0.1em;
+  }
+}
+
+/* One column: the question, Otto, then the answer, in reading order. */
+@media (max-width: 880px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+    gap: 0;
+    min-height: 0;
+    padding-top: 14px;
+    padding-bottom: 40px;
+  }
+  .q,
+  .answer {
+    display: contents;
+  }
+  .q .eyebrow {
+    order: 1;
+    margin-bottom: 10px;
+    font-size: 12px;
+  }
+  .q h1 {
+    order: 2;
+    font-size: clamp(32px, 8.6vw, 46px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+    max-width: 12em;
+  }
+  .stage-col {
+    order: 3;
+    width: 100%;
+    max-width: clamp(290px, 52vw, 420px);
+    margin-top: 2px;
+  }
+  .spin-btn.desk {
+    display: none;
+  }
+  .basis {
+    order: 10;
+    margin-top: 18px;
+    font-size: 14px;
+    max-width: 34ch;
+  }
+}

@@ -106,6 +106,40 @@ Milestone 3 design calls, 2026-12-08:
   their existing format. npm writes a compact lockfile. The snapshot
   fixtures keep one incident per line to fit the file length limit.
 
+Milestone 4 design calls, 2026-12-08:
+
+- Build the page with typed DOM and SVG builders, and port Otto's art
+  element by element. Use no `innerHTML`. Reason: no data goes through a
+  markup parser, and each module owns its elements.
+- When the data is not in 0.73 s after the first spin starts, Otto keeps
+  spinning at a steady speed. He finishes the turn and lands about 1 s
+  after the data. Earlier data lands exactly as in the mockup. Reason: the
+  wait looks like a lively spin, and Otto always lands facing front. Live
+  loads had the data in before the wait starts.
+- "Spin again" stays focusable while Otto spins, and it ignores clicks.
+  Reason: keyboard focus stays on the button.
+- "Share the forecast" works from the first landing on, also during a
+  re-spin. Reason: a re-spin does not change the forecast.
+- The history and the latest incidents show when the data is in. Reason:
+  the spec allows no numbers before the data, and empty cards look broken.
+- The eyebrow shows today's date before the data is in. It comes from the
+  model's forecast for no data. Reason: the mockup shows the date at once,
+  and the page does not format dates itself.
+- Partial history: the calendar title names the shorter window, unknown
+  days are outlined squares, and a note says "Unknown days, before 3 Oct".
+  Reason: the spec renames each text that names the year, and unknown days
+  must not look calm.
+- The note "2026 to 8 Dec" beside the chart shows only when the chart has
+  the current year. A tile without a median shows "–". An empty list of
+  latest incidents shows the count sentence. Reason: no misleading text in
+  rare states.
+- The tooltip hides when the page scrolls. Reason: the mockup's tooltip is
+  fixed to the window and stayed behind after a scroll.
+- The smoke test drives Chrome over the DevTools protocol with a harness
+  under `.context/`, and stubs githubstatus.com for each state. Reason: the
+  product has no preview modes, and screenshots in virtual time do not run
+  the spin.
+
 - **Dependency:** `vite` ^8.4.2, npm dev package.
   - **Need:** Development server and static browser build. The chosen stack
     needs module resolution and bundling that a static file server cannot do.
@@ -236,12 +270,14 @@ Tags: ui
 
 Depends on: 3
 
-- [ ] Port the hero from the mockup: Otto, the spin, the faces, the
+- [x] Port the hero from the mockup: Otto, the spin, the faces, the
       percentage, the band pill, the copy, "Spin again", and "Share".
-- [ ] Port the history: the count and split, the tiles, the calendar, the
+- [x] Port the history: the count and split, the tiles, the calendar, the
       incidents per year, and the latest incidents.
-- [ ] Add the loading, error, and partial-history states, and the footer.
-- [ ] Smoke-test in Chrome at 1440x900 and 390x844 against live data.
+- [x] Add the loading, error, and partial-history states, and the footer.
+- [x] Smoke-test in Chrome at 1440x900 and 390x844 against live data.
+
+Evidence: `.context/outage-otto-site/m4/`.
 
 ## Milestone 5: Verification, commit, review, and pull request
 

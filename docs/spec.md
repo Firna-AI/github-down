@@ -1,6 +1,6 @@
 # Outage Otto product spec
 
-Status: ahead of the code. [Milestone 3](../plans/outage-otto-site.md#milestone-3-project-data-and-model) builds the data and the model, [Milestone 4](../plans/outage-otto-site.md#milestone-4-page) builds the page, and the [post-merge follow-up](../plans/outage-otto-site.md#post-merge-follow-up-non-blocking) builds the hosting.
+Status: ahead of the code. The [post-merge follow-up](../plans/outage-otto-site.md#post-merge-follow-up-non-blocking) builds the hosting.
 
 Outage Otto is a joke website. It counts GitHub incidents in the last 365
 days, shows their history, and gives a score for "Will GitHub break today?".

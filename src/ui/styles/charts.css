@@ -1,0 +1,143 @@
+/* The incidents per year and the split by impact. */
+.fig-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin: 0 0 14px;
+  font-size: 16px;
+  font-weight: 900;
+}
+.fig-title span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+
+.yearly {
+  margin: 0;
+  padding: 22px 24px 18px;
+}
+.yr-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  height: 150px;
+  padding-top: 24px;
+}
+.yr {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.yr i {
+  display: block;
+  width: 100%;
+  max-width: 24px;
+  border-radius: 4px 4px 0 0;
+  background: #d9cdbd;
+  position: relative;
+}
+.yr.hot i {
+  background: var(--coral);
+}
+.yr i b {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translate(-50%, -4px);
+  font-size: 12px;
+  font-weight: 900;
+  color: var(--ink);
+  font-style: normal;
+  white-space: nowrap;
+}
+.yr span {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.yr:hover i,
+.yr:focus-visible i {
+  filter: brightness(0.92);
+}
+.yr-base {
+  height: 1px;
+  background: var(--line-2);
+  margin-top: -26px;
+  margin-bottom: 25px;
+}
+.yr-foot {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--ink-3);
+}
+
+.impact {
+  margin: 56px 0 0;
+}
+.seg {
+  display: flex;
+  gap: 2px;
+  height: 28px;
+}
+.sg {
+  position: relative;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  cursor: default;
+  outline-offset: 2px;
+  color: var(--ink);
+}
+.sg.imp-critical,
+.sg.imp-major {
+  color: #fff;
+}
+.sg span {
+  padding-left: 10px;
+  font-size: 13px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+.sg:hover,
+.sg:focus-visible {
+  filter: brightness(1.08);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-2);
+}
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  display: inline-block;
+}
+
+@media (max-width: 880px) {
+  .impact {
+    margin-top: 40px;
+  }
+}
