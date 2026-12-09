@@ -69,6 +69,10 @@ The site runs on Cloudflare Workers static assets at
 <https://outage-otto.firna.workers.dev>. It is hosted outside GitHub, so that
 it stays up when GitHub breaks.
 
-`npm run deploy` builds `dist/` and uploads it with Wrangler, which reads
+Each push to `main` deploys the site. Cloudflare Workers Builds runs
+`npm ci && npm run check`, then `npx wrangler deploy`, on Node 24 from
+`.node-version`. A failed check stops the deploy.
+
+To deploy by hand, `npm run deploy` builds `dist/` and uploads it with Wrangler, which reads
 `wrangler.jsonc`. Wrangler needs a Cloudflare API token in
 `CLOUDFLARE_API_TOKEN` and the account ID in `CLOUDFLARE_ACCOUNT_ID`.

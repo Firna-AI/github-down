@@ -89,6 +89,11 @@ My calls, 2026-12-08:
   new static sites. Left out: the `@cloudflare/vite-plugin` that Wrangler
   added on its own, because a static site needs no Worker code, and the
   plugin would change the dev server.
+- 2026-12-09, user: "can you set it to auto deploy on merge to main". The
+  user chose Cloudflare Workers Builds over a GitHub Actions workflow and
+  connected the repository in the Cloudflare dashboard. Builds run
+  `npm ci && npm run check`, then `npx wrangler deploy`, on `main`.
+  `.node-version` pins Node 24. Reason: no credential is stored in GitHub.
 - **Dependency:** `wrangler` ^4.172.1, npm dev package.
   - **Need:** Upload `dist/` to Cloudflare. No existing tool deploys to
     Cloudflare, and the upload API is too large to own.
